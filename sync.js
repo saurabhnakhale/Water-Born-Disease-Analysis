@@ -25,22 +25,20 @@ window.GoogleSheetLiveSync = (function() {
     "Other": "Other Districts/States"
   };
 
-  const MONTH_MAP = {
-    "2025-07": "Jul 2025",
-    "2025-08": "Aug 2025",
-    "2025-09": "Sep 2025",
-    "2025-10": "Oct 2025",
-    "2025-11": "Nov 2025",
-    "2025-12": "Dec 2025",
-    "2026-01": "Jan 2026",
-    "2026-02": "Feb 2026",
-    "2026-03": "Mar 2026",
-    "2026-04": "Apr 2026",
-    "2026-05": "May 2026",
-    "2026-06": "Jun 2026",
-    "2026-07": "Jul 2026",
-    "2026-08": "Aug 2026",
-    "2026-09": "Sep 2026"
+  const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MONTH_NAME_TO_NUM = {
+    jan: 1, january: 1,
+    feb: 2, february: 2,
+    mar: 3, march: 3,
+    apr: 4, april: 4,
+    may: 5,
+    jun: 6, june: 6,
+    jul: 7, july: 7,
+    aug: 8, august: 8,
+    sep: 9, sept: 9, september: 9,
+    oct: 10, october: 10,
+    nov: 11, november: 11,
+    dec: 12, december: 12
   };
 
   function parseCSV(text) {
@@ -97,6 +95,14 @@ window.GoogleSheetLiveSync = (function() {
     if (!str) return null;
     const s = str.trim();
     if (!s) return null;
+    // Handle Excel/Google Sheets numeric serial dates (e.g. 46080 -> 2026-02-27)
+    if (/^\d{4,6}(\.\d+)?$/.test(s)) {
+      const serial = parseFloat(s);
+      if (serial >= 20000 && serial <= 80000) {
+        const excelEpochMs = Date.UTC(1899, 11, 30);
+        return new Date(excelEpochMs + Math.round(serial) * 86400000);
+      }
+    }
     const parts = s.split(/[\/\-]/);
     if (parts.length === 3) {
       let m = parseInt(parts[0], 10);
@@ -125,27 +131,33 @@ window.GoogleSheetLiveSync = (function() {
       return `${y}-${m}`;
     }
     if (!rawMonth) return "";
-    const s = rawMonth.toString().trim().toLowerCase();
-    if (/jul.*25/.test(s)) return "2025-07";
-    if (/aug.*25/.test(s)) return "2025-08";
-    if (/sep.*25|september/.test(s)) return "2025-09";
-    if (/oct.*25|october/.test(s)) return "2025-10";
-    if (/nov.*25|november/.test(s)) return "2025-11";
-    if (/dec.*25|december/.test(s)) return "2025-12";
-    if (/jan.*26|january/.test(s)) return "2026-01";
-    if (/feb.*26|february/.test(s)) return "2026-02";
-    if (/mar.*26|march/.test(s)) return "2026-03";
-    if (/apr.*26|april/.test(s)) return "2026-04";
-    if (/may.*26|may/.test(s)) return "2026-05";
-    if (/jun.*26|june/.test(s)) return "2026-06";
-    if (/jul.*26|july/.test(s)) return "2026-07";
-    if (/aug.*26|august/.test(s)) return "2026-08";
-    if (/sep.*26/.test(s)) return "2026-09";
-    return rawMonth;
+    const s = rawMonth.toString().trim();
+    const iso = s.match(/^(\d{4})-(\d{1,2})$/);
+    if (iso) {
+      return `${iso[1]}-${String(parseInt(iso[2], 10)).padStart(2, '0')}`;
+    }
+    const mMatch = s.match(/^([a-zA-Z]+)[\s\-']*(\d{2,4})?$/);
+    if (mMatch) {
+      const mNum = MONTH_NAME_TO_NUM[mMatch[1].toLowerCase()];
+      if (mNum) {
+        let y = mMatch[2] ? parseInt(mMatch[2], 10) : null;
+        if (y !== null && y < 100) y += 2000;
+        if (y === null) {
+          y = mNum >= 8 ? 2025 : 2026;
+        }
+        return `${y}-${String(mNum).padStart(2, '0')}`;
+      }
+    }
+    return s;
   }
 
   function formatMonthLabel(mKey) {
-    return MONTH_MAP[mKey] || mKey;
+    const m = String(mKey || '').match(/^(\d{4})-(\d{2})$/);
+    if (m) {
+      const idx = parseInt(m[2], 10) - 1;
+      if (idx >= 0 && idx < 12) return `${SHORT_MONTHS[idx]} ${m[1]}`;
+    }
+    return mKey || '';
   }
 
   async function fetchCSV(url) {
@@ -364,7 +376,7 @@ window.GoogleSheetLiveSync = (function() {
       if (!r || r.length === 0) continue;
       const col0 = (r[0] || '').trim();
 
-      const mMatch = col0.match(/^(Aug|Sep|Oct|Nov|Dec|Jan|Feb|Mar|Apr|May|Jun|Jul)-[0-9]{2}/i);
+      const mMatch = col0.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s\-']*\d{2,4}$/i);
       if (mMatch) {
         currMonthKey = formatMonthKey(null, col0);
         continue;
@@ -408,17 +420,28 @@ window.GoogleSheetLiveSync = (function() {
       }
     }
 
-    const monthChronology = ["2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08"];
-    const waterMonthly = monthChronology
-      .filter(k => waterMonthlyMap[k])
+    const waterMonthly = Object.keys(waterMonthlyMap)
+      .sort()
       .map(k => waterMonthlyMap[k]);
+
+    const allMonthKeys = Array.from(new Set([
+      ...linelist.map(x => x.monthKey),
+      ...events.map(x => x.monthKey),
+      ...outbreaks.map(x => x.monthKey),
+      ...waterMonthly.map(x => x.monthKey)
+    ].filter(k => /^\d{4}-\d{2}$/.test(k)))).sort();
+
+    const firstMonthLabel = allMonthKeys.length ? formatMonthLabel(allMonthKeys[0]) : '';
+    const lastMonthLabel = allMonthKeys.length ? formatMonthLabel(allMonthKeys[allMonthKeys.length - 1]) : '';
 
     return {
       metadata: {
         title: "NMC Water-Borne Disease & ADD Surveillance Intelligence Data",
         generatedAt: new Date().toISOString(),
-        source: "Google Sheets (Live Live-Sync)",
+        source: "Google Sheets (Live Connected)",
         sheetUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQjC8StN7a2den66UIrHOhljHBeF8mASD_j6Fmu5C5xNEp2tWbkV_YDgTMzKujFjPni4u-T4GWj1Thn/pub",
+        dateRangeLabel: firstMonthLabel && lastMonthLabel ? `${firstMonthLabel} - ${lastMonthLabel}` : '',
+        totalMonths: allMonthKeys.length,
         totalLinelist: linelist.length,
         totalHighRiskAreas: hra.length,
         totalEvents: events.length,
@@ -435,15 +458,22 @@ window.GoogleSheetLiveSync = (function() {
     };
   }
 
-  // Quick fingerprint generator to detect whether sheet data actually changed
+  // Full content fingerprint (FNV-1a 32-bit) to detect ANY edit, addition, or deletion across all tabs
   function computeFingerprint(data) {
-    const lLen = data.linelist ? data.linelist.length : 0;
-    const lastCase = lLen > 0 ? (data.linelist[lLen - 1].name + '_' + data.linelist[lLen - 1].monthKey) : '';
-    const hLen = data.highRiskAreas ? data.highRiskAreas.length : 0;
-    const eLen = data.events ? data.events.length : 0;
-    const oLen = data.outbreaks ? data.outbreaks.length : 0;
-    const wLen = data.waterSampleMonthly ? data.waterSampleMonthly.length : 0;
-    return `${lLen}:${lastCase}:${hLen}:${eLen}:${oLen}:${wLen}`;
+    const payload = JSON.stringify({
+      l: data.linelist || [],
+      h: data.highRiskAreas || [],
+      e: data.events || [],
+      o: data.outbreaks || [],
+      wm: data.waterSampleMonthly || [],
+      wz: data.waterSampleZonewise || []
+    });
+    let hash = 2166136261;
+    for (let i = 0; i < payload.length; i++) {
+      hash ^= payload.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return `${(hash >>> 0).toString(16)}:${payload.length}`;
   }
 
   return {

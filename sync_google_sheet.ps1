@@ -3,6 +3,15 @@
 
 $ErrorActionPreference = "Stop"
 
+# Prefer the unified cross-platform Node.js synchronizer when available
+if (Get-Command node -ErrorAction SilentlyContinue) {
+    $nodeScript = Join-Path $PSScriptRoot "sync_sheet.js"
+    if (Test-Path $nodeScript) {
+        & node $nodeScript @args
+        exit $LASTEXITCODE
+    }
+}
+
 $sheets = @{
     Linelist = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQjC8StN7a2den66UIrHOhljHBeF8mASD_j6Fmu5C5xNEp2tWbkV_YDgTMzKujFjPni4u-T4GWj1Thn/pub?gid=0&single=true&output=csv"
     WaterSample = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQjC8StN7a2den66UIrHOhljHBeF8mASD_j6Fmu5C5xNEp2tWbkV_YDgTMzKujFjPni4u-T4GWj1Thn/pub?gid=246840870&single=true&output=csv"

@@ -1139,7 +1139,7 @@
             NMC Water-Borne Disease & ADD Surveillance
             <span class="badge-live"><span class="pulse-dot"></span> LIVE SURVEILLANCE</span>
           </h1>
-          <p>Nagpur Municipal Corporation Health Dept. | Epidemiological Registry (Jul 2025 - Sep 2026)</p>
+          <p id="header-registry-subtitle">Nagpur Municipal Corporation Health Dept. | Epidemiological Registry (Jul 2025 - Dec 2026)</p>
         </div>
       </div>
 
@@ -1336,7 +1336,7 @@
                 </div>
                 <div class="card-desc">Correlating monthly ADD/Gastroenteritis caseload with municipal water sample failure rate (%)</div>
               </div>
-              <div class="badge-pill badge-info">14 Months Surveillance</div>
+              <div class="badge-pill badge-info" id="badge-surveillance-months">Surveillance Period</div>
             </div>
             <div class="card-body">
               <div class="chart-container tall">
@@ -1915,12 +1915,40 @@
       startAutoSync();
     });
 
+    // Dynamically derive sorted chronological month list across all data tabs
+    function getOrderedMonths() {
+      const monthMap = {};
+      const addRecords = arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+          if (item && item.monthKey && /^\d{4}-\d{2}$/.test(item.monthKey) && item.month) {
+            monthMap[item.monthKey] = item.month;
+          }
+        });
+      };
+      addRecords(rawData.linelist);
+      addRecords(rawData.events);
+      addRecords(rawData.outbreaks);
+      addRecords(rawData.waterSampleMonthly);
+      return Object.keys(monthMap).sort().map(k => monthMap[k]);
+    }
+
+    function updatePeriodLabels(monthOrder) {
+      if (!monthOrder || monthOrder.length === 0) return;
+      const rangeStr = `${monthOrder[0]} - ${monthOrder[monthOrder.length - 1]}`;
+      const subEl = document.getElementById('header-registry-subtitle');
+      if (subEl) subEl.textContent = `Nagpur Municipal Corporation Health Dept. | Epidemiological Registry (${rangeStr})`;
+      const badgeEl = document.getElementById('badge-surveillance-months');
+      if (badgeEl) badgeEl.textContent = `${monthOrder.length} Months Surveillance`;
+    }
+
     // Populate Multi-Select Filter Dropdowns & Diagnosis Pill Counts
     function initFilterDropdowns() {
-      // 1. Month Multi-Select List
+      // 1. Month Multi-Select List (dynamically populated in chronological order)
       const monthListContainer = document.getElementById('month-checkbox-list');
       monthListContainer.innerHTML = '';
-      const monthOrder = ["Jul 2025","Aug 2025","Sep 2025","Oct 2025","Nov 2025","Dec 2025","Jan 2026","Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026"];
+      const monthOrder = getOrderedMonths();
+      updatePeriodLabels(monthOrder);
       
       monthOrder.forEach(m => {
         const count = rawData.linelist.filter(x => x.month === m).length;
@@ -2196,13 +2224,17 @@
         if (liveLabel) liveLabel.textContent = 'Syncing...';
       }
 
+      let syncSucceeded = false;
+      let syncChanged = false;
       try {
         if (window.GoogleSheetLiveSync && window.GoogleSheetLiveSync.fetchLiveGoogleSheetData) {
           const freshData = await window.GoogleSheetLiveSync.fetchLiveGoogleSheetData();
           const newFingerprint = window.GoogleSheetLiveSync.computeFingerprint(freshData);
+          syncSucceeded = true;
 
           if (newFingerprint !== lastDataFingerprint || isManual) {
             const hasChanged = newFingerprint !== lastDataFingerprint;
+            syncChanged = hasChanged;
             lastDataFingerprint = newFingerprint;
             rawData = freshData;
             window.SURVEILLANCE_DATA = freshData;
@@ -2211,23 +2243,10 @@
             initFilterDropdowns();
             setupTicker();
             updateDashboardData();
-
-            // Notify user
-            const ticker = document.getElementById('ticker-text');
-            if (ticker) {
-              const msg = hasChanged
-                ? '<span style="color:#10b981;font-weight:700;">&#10003; Live Update: New Google Sheet records detected & synchronized!</span>'
-                : '<span style="color:#10b981;font-weight:700;">&#10003; Data synchronized with live Google Sheet</span>';
-              ticker.innerHTML = msg + ' &nbsp;&bull;&nbsp; ' + ticker.innerHTML;
-              setTimeout(() => setupTicker(), 5000);
-            }
           }
         }
       } catch (err) {
         console.warn('Google Sheet live sync check notice:', err);
-        if (isManual) {
-          resetAllFilters();
-        }
       } finally {
         if (isManual) {
           if (icon) icon.classList.remove('spin');
@@ -2236,20 +2255,28 @@
         if (liveLabel) {
           const now = new Date();
           const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          liveLabel.textContent = `Live Synced ${timeStr}`;
+          if (syncSucceeded) {
+            liveLabel.textContent = syncChanged ? `Updated ${timeStr}` : `Live Synced ${timeStr}`;
+            liveLabel.parentElement.style.color = '';
+          } else {
+            liveLabel.textContent = `Cached (${timeStr})`;
+          }
         }
       }
     }
 
-    // Start background auto-poll (checks Google Sheet every 30 seconds)
+    // Start background auto-poll (checks Google Sheet every 30 seconds + on tab focus)
     function startAutoSync() {
       if (autoSyncTimer) clearInterval(autoSyncTimer);
-      // Run initial background sync check after 3 seconds
-      setTimeout(() => refreshDashboardData(false), 3000);
+      // Run initial background sync check after 2 seconds
+      setTimeout(() => refreshDashboardData(false), 2000);
       // Then check every 30 seconds
       autoSyncTimer = setInterval(() => {
         refreshDashboardData(false);
       }, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshDashboardData(false);
+      });
     }
 
     function resetAllFilters() {
@@ -2369,7 +2396,7 @@
     // Overview Charts
     function renderOverviewCharts() {
       // 1. Correlation Chart: Monthly Cases vs Contamination Rate
-      const monthOrder = ["Jul 2025","Aug 2025","Sep 2025","Oct 2025","Nov 2025","Dec 2025","Jan 2026","Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026"];
+      const monthOrder = getOrderedMonths();
       
       const caseCountsByMonth = {};
       monthOrder.forEach(m => caseCountsByMonth[m] = 0);
@@ -2570,7 +2597,7 @@
 
     // Trends Tab Charts
     function renderTrendsCharts() {
-      const monthOrder = ["Jul 2025","Aug 2025","Sep 2025","Oct 2025","Nov 2025","Dec 2025","Jan 2026","Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026"];
+      const monthOrder = getOrderedMonths();
       const categories = [
         { name: 'Acute Gastroenteritis (AGE)', color: '#06b6d4' },
         { name: 'Acute Diarrhoeal Disease (ADD)', color: '#3b82f6' },

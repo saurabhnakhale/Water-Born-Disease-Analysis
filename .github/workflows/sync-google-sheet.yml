@@ -1,0 +1,37 @@
+name: Auto-Sync Google Sheet Data
+
+on:
+  schedule:
+    # Runs automatically every hour
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch and rebuild surveillance data from Google Sheet
+        run: node sync_sheet.js
+
+      - name: Commit and push updated data if changed
+        run: |
+          if [ -n "$(git status --porcelain clean_data.json data.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add clean_data.json data.js
+            git commit -m "Auto-sync surveillance data from Google Sheet"
+            git push
+          else
+            echo "No new changes in Google Sheet."
+          fi
