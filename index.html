@@ -810,41 +810,168 @@
 
     .map-controls-floating {
       position: absolute;
-      top: 20px;
-      right: 20px;
-      background: rgba(15, 23, 42, 0.9);
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.92);
       backdrop-filter: var(--blur);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 12px 16px;
+      padding: 12px 14px;
       z-index: 1000;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-width: 260px;
+      gap: 8px;
+      width: 268px;
+      max-height: calc(100% - 28px);
+      overflow-y: auto;
+    }
+
+    .map-controls-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 6px;
+    }
+
+    .map-controls-toggle {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 4px;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .map-controls-toggle:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .map-controls-floating.collapsed .map-controls-body {
+      display: none;
+    }
+
+    .map-controls-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .map-legend-item {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.78rem;
+      gap: 8px;
+      font-size: 0.76rem;
       color: var(--text-secondary);
       cursor: pointer;
       user-select: none;
     }
 
     .map-legend-dot {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       border: 2px solid #fff;
+      flex-shrink: 0;
     }
 
     .dot-outbreak { background: #f43f5e; box-shadow: 0 0 10px #f43f5e; }
     .dot-event { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
     .dot-hra { background: #06b6d4; box-shadow: 0 0 8px #06b6d4; }
+    .dot-boundary {
+      border-radius: 3px;
+      background: rgba(56, 189, 248, 0.25);
+      border: 2px solid #38bdf8;
+    }
+    .dot-label-pill {
+      border-radius: 3px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #94a3b8;
+      width: 12px;
+      height: 10px;
+    }
+
+    .zone-color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .zone-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 4px;
+      padding: 3px 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zone-chip:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .zone-chip-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .prabhag-label-wrapper {
+      background: transparent;
+      border: none;
+    }
+
+    .prabhag-label-pill {
+      display: inline-block;
+      padding: 1px 4px;
+      font-size: 9px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 3px;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    .leaflet-tooltip.nmc-ward-tooltip {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      font-family: var(--font-main);
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .leaflet-tooltip.nmc-ward-tooltip::before {
+      border-top-color: rgba(15, 23, 42, 0.94);
+    }
 
     /* Custom Leaflet Pulse Marker */
     .custom-pulse-marker {
@@ -1517,7 +1644,7 @@
                 <i data-lucide="map" style="color:var(--primary)"></i>
                 Nagpur City Interactive Geospatial Epidemic Map
               </div>
-              <div class="card-desc">High-precision geocoded visualization of Outbreak Epics, Disease Events, and 94 High-Risk Slum Settlements</div>
+              <div class="card-desc">High-precision NMC 10-Zone &amp; 38-Prabhag boundary mapping overlaid with Outbreak Epics, Disease Events, and High-Risk Slum Settlements</div>
             </div>
             <div style="display:flex;gap:8px">
               <button class="btn-action" onclick="zoomToZone('ALL')">
@@ -1529,31 +1656,51 @@
             <div id="gis-map"></div>
 
             <!-- Floating Layer Control & Legend -->
-            <div class="map-controls-floating">
-              <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border-subtle);padding-bottom:6px">
-                Map Layers & Legend
+            <div class="map-controls-floating" id="map-controls-panel">
+              <div class="map-controls-header">
+                <span>Map Layers &amp; Legend</span>
+                <button type="button" class="map-controls-toggle" onclick="toggleMapLegendPanel()" id="btn-toggle-legend">Hide</button>
               </div>
-              <label class="map-legend-item">
-                <input type="checkbox" id="layer-outbreaks" checked onchange="toggleMapLayer('outbreaks')" />
-                <span class="map-legend-dot dot-outbreak"></span>
-                <span>Confirmed Outbreaks (<span id="map-count-ob">5</span>)</span>
-              </label>
-              <label class="map-legend-item">
-                <input type="checkbox" id="layer-events" checked onchange="toggleMapLayer('events')" />
-                <span class="map-legend-dot dot-event"></span>
-                <span>Disease Events (<span id="map-count-ev">17</span>)</span>
-              </label>
-              <label class="map-legend-item">
-                <input type="checkbox" id="layer-hra" checked onchange="toggleMapLayer('hra')" />
-                <span class="map-legend-dot dot-hra"></span>
-                <span>High Risk Areas (<span id="map-count-hra">94</span>)</span>
-              </label>
-              
-              <div style="margin-top:6px;border-top:1px solid var(--border-subtle);padding-top:8px">
-                <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px">Focus Specific Zone:</div>
-                <select id="map-zone-quickjump" class="select-input" style="width:100%" onchange="zoomToZone(this.value)">
-                  <option value="ALL">All Nagpur Zones</option>
-                </select>
+              <div class="map-controls-body">
+                <label class="map-legend-item">
+                  <input type="checkbox" id="layer-outbreaks" checked onchange="toggleMapLayer('outbreaks')" />
+                  <span class="map-legend-dot dot-outbreak"></span>
+                  <span>Confirmed Outbreaks (<span id="map-count-ob">5</span>)</span>
+                </label>
+                <label class="map-legend-item">
+                  <input type="checkbox" id="layer-events" checked onchange="toggleMapLayer('events')" />
+                  <span class="map-legend-dot dot-event"></span>
+                  <span>Disease Events (<span id="map-count-ev">17</span>)</span>
+                </label>
+                <label class="map-legend-item">
+                  <input type="checkbox" id="layer-hra" checked onchange="toggleMapLayer('hra')" />
+                  <span class="map-legend-dot dot-hra"></span>
+                  <span>High Risk Areas (<span id="map-count-hra">42</span>)</span>
+                </label>
+                <label class="map-legend-item">
+                  <input type="checkbox" id="layer-wards" checked onchange="toggleMapLayer('wards')" />
+                  <span class="map-legend-dot dot-boundary"></span>
+                  <span>NMC Ward Boundaries (<span id="map-count-wards">38</span>)</span>
+                </label>
+                <label class="map-legend-item">
+                  <input type="checkbox" id="layer-labels" checked onchange="toggleMapLayer('labels')" />
+                  <span class="map-legend-dot dot-label-pill"></span>
+                  <span>Prabhag No. Labels</span>
+                </label>
+
+                <div style="margin-top:4px;border-top:1px solid var(--border-subtle);padding-top:8px">
+                  <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px">Focus Specific Zone:</div>
+                  <select id="map-zone-quickjump" class="select-input" style="width:100%" onchange="zoomToZone(this.value)">
+                    <option value="ALL">All Nagpur Zones (10)</option>
+                  </select>
+                </div>
+
+                <div style="margin-top:2px;border-top:1px solid var(--border-subtle);padding-top:6px">
+                  <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:4px">NMC Zones (Click to Zoom):</div>
+                  <div class="zone-color-grid" id="map-zone-legend-grid">
+                    <!-- Dynamically populated -->
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1656,6 +1803,8 @@
 
   <!-- Embedded Clean Data Bundle -->
   <script src="data.js"></script>
+  <!-- NMC 10-Zone & 38-Prabhag GIS Boundary Data -->
+  <script src="nmc_map_data.js"></script>
   <!-- Google Sheet Live Synchronizer -->
   <script src="sync.js"></script>
 
@@ -1678,10 +1827,29 @@
 
     // Map & Chart references
     let mapInstance = null;
+    let nmcMapData = window.NMC_MAP_DATA || null;
     let layerGroups = {
+      wards: null,
+      labels: null,
       outbreaks: null,
       events: null,
       hra: null
+    };
+    let allWardsBounds = null;
+    let zoneBoundsMap = {};
+    let currentMapDataSnapshot = { outbreaks: [], events: [] };
+
+    const NMC_ZONE_COLORS = {
+      1: '#06b6d4',  // Laxmi Nagar
+      2: '#3b82f6',  // Dharampeth
+      3: '#f43f5e',  // Hanuman Nagar
+      4: '#8b5cf6',  // Dhantoli
+      5: '#f59e0b',  // Nehru Nagar
+      6: '#10b981',  // Gandhibagh
+      7: '#ec4899',  // Satranjipura
+      8: '#14b8a6',  // Lakadganj
+      9: '#f97316',  // Ashi Nagar
+      10: '#6366f1'  // Mangalwari
     };
 
     let charts = {};
@@ -1731,8 +1899,8 @@
     document.addEventListener('DOMContentLoaded', () => {
       initFilterDropdowns();
       setupTicker();
-      updateDashboardData();
       initMap();
+      updateDashboardData();
       lucide.createIcons();
       startAutoSync();
     });
@@ -1763,6 +1931,9 @@
       const zoneListContainer = document.getElementById('zone-checkbox-list');
       zoneListContainer.innerHTML = '';
       const mapZoneJump = document.getElementById('map-zone-quickjump');
+      if (mapZoneJump) {
+        mapZoneJump.innerHTML = '<option value="ALL">All Nagpur Zones (10)</option>';
+      }
 
       const zones = [...new Set(rawData.linelist.map(x => x.zone))].filter(Boolean).sort((a,b) => {
         const numA = parseInt(a.replace(/\D/g,'')) || 99;
@@ -1782,14 +1953,30 @@
           <span class="multiselect-item-count">${count}</span>
         `;
         zoneListContainer.appendChild(itemDiv);
+      });
 
-        if (mapZoneJump && z.startsWith('Zone ')) {
+      // Always populate all 10 NMC Zones in quick-jump dropdown & clickable legend
+      const legendGrid = document.getElementById('map-zone-legend-grid');
+      if (legendGrid) legendGrid.innerHTML = '';
+      for (let zNo = 1; zNo <= 10; zNo++) {
+        const zKey = `Zone ${zNo}`;
+        const zName = ZONE_NAMES[zKey] || `Zone ${zNo}`;
+        if (mapZoneJump) {
           const optMap = document.createElement('option');
-          optMap.value = z;
-          optMap.textContent = zName;
+          optMap.value = zKey;
+          optMap.textContent = `${zKey} (${zName})`;
           mapZoneJump.appendChild(optMap);
         }
-      });
+        if (legendGrid) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'zone-chip';
+          chip.title = `Zoom to ${zKey} - ${zName}`;
+          chip.onclick = () => zoomToZone(zKey);
+          chip.innerHTML = `<span class="zone-chip-swatch" style="background:${NMC_ZONE_COLORS[zNo]}"></span><span>Z${zNo} ${zName}</span>`;
+          legendGrid.appendChild(chip);
+        }
+      }
       // Initialize currentFilters.zones with all zones
       currentFilters.zones = [...zones];
       updateZoneButtonLabel();
@@ -2885,58 +3072,323 @@
       });
     }
 
+    // NMC Ward/Prabhag & Point-in-Polygon Mapping Utilities (adapted from nmc-nagpur-map-export/wardMapping.ts)
+    function cleanWardName(rawWard) {
+      if (rawWard === undefined || rawWard === null || rawWard === '') return 'Unknown';
+      let v = String(rawWard).trim();
+      if (v.endsWith('.0')) v = v.slice(0, -2);
+      v = v.replace(/^(prabhag|ward)\s*(no\.?)?\s*/i, '');
+      v = v.trim().replace(/^0+/, '');
+      return v === '' ? '0' : v;
+    }
+
+    function isPointInPolygon(point, polygon) {
+      const [x, y] = point;
+      let inside = false;
+      for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const [xi, yi] = polygon[i];
+        const [xj, yj] = polygon[j];
+        const intersect = (yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function detectWardFromCoordinates(lat, lng) {
+      const geoData = nmcMapData && nmcMapData.geojson;
+      if (!lat || !lng || isNaN(lat) || isNaN(lng) || !geoData || !geoData.features) return null;
+
+      for (const feature of geoData.features) {
+        if (!feature.geometry || !feature.properties) continue;
+        const geomType = feature.geometry.type;
+        const coords = feature.geometry.coordinates;
+        let hit = false;
+
+        if (geomType === 'Polygon') {
+          for (const ring of coords) {
+            if (isPointInPolygon([lng, lat], ring)) { hit = true; break; }
+          }
+        } else if (geomType === 'MultiPolygon') {
+          for (const poly of coords) {
+            for (const ring of poly) {
+              if (isPointInPolygon([lng, lat], ring)) { hit = true; break; }
+            }
+            if (hit) break;
+          }
+        }
+
+        if (hit) {
+          const pNo = feature.properties.prabhagNo || Number(cleanWardName(feature.properties.name));
+          const zNo = feature.properties.zoneNo;
+          const zKey = zNo ? `Zone ${zNo}` : '';
+          return {
+            prabhagNo: pNo,
+            prabhagName: feature.properties.prabhagName || `Prabhag No. ${String(pNo).padStart(2, '0')}`,
+            zoneNo: zNo,
+            zoneKey: zKey,
+            zoneName: ZONE_NAMES[zKey] || feature.properties.zoneName || '',
+            zoneFullName: feature.properties.zoneFullName || ''
+          };
+        }
+      }
+      return null;
+    }
+
+    function formatDetectedWardHtml(lat, lng, reportedZone) {
+      const detected = detectWardFromCoordinates(lat, lng);
+      if (!detected) return '';
+      const mismatchNote = reportedZone && detected.zoneKey && reportedZone !== detected.zoneKey
+        ? ` <span style="color:#d97706;font-size:10px">(GIS: ${detected.zoneKey} ${detected.zoneName})</span>`
+        : '';
+      return `<p style="margin:0 0 4px;font-size:12px;color:#334155"><strong>Prabhag:</strong> ${detected.prabhagName}${mismatchNote}</p>`;
+    }
+
+    function toggleMapLegendPanel() {
+      const panel = document.getElementById('map-controls-panel');
+      const btn = document.getElementById('btn-toggle-legend');
+      if (!panel || !btn) return;
+      const collapsed = panel.classList.toggle('collapsed');
+      btn.textContent = collapsed ? 'Show' : 'Hide';
+    }
+
     // GIS Interactive Map Initialization
     function initMap() {
-      const nagpurCenter = [21.1458, 79.0882];
+      const center = (nmcMapData && nmcMapData.mapping && nmcMapData.mapping.mapCenter)
+        ? [nmcMapData.mapping.mapCenter.lat, nmcMapData.mapping.mapCenter.lng]
+        : [21.1458, 79.0882];
+      const defaultZoom = (nmcMapData && nmcMapData.mapping && nmcMapData.mapping.defaultZoom)
+        ? nmcMapData.mapping.defaultZoom
+        : 11.7;
+
       mapInstance = L.map('gis-map', {
-        center: nagpurCenter,
-        zoom: 12,
+        center: center,
+        zoom: defaultZoom,
+        zoomSnap: 0.25,
         zoomControl: true
       });
 
-      // Dark Carto Tile Layer
+      // Keep ward polygons & labels underneath epidemic markers
+      const wardsPane = mapInstance.createPane('wardsPane');
+      wardsPane.style.zIndex = 350;
+      const labelsPane = mapInstance.createPane('labelsPane');
+      labelsPane.style.zIndex = 450;
+      labelsPane.style.pointerEvents = 'none';
+
+      // Carto Voyager Tile Layer
       L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
         subdomains: 'abcd',
         maxZoom: 19
       }).addTo(mapInstance);
 
-      // Initialize layer groups
-      layerGroups.outbreaks = L.layerGroup().addTo(mapInstance);
-      layerGroups.events = L.layerGroup().addTo(mapInstance);
+      // Initialize layer groups in bottom-to-top visual order
+      layerGroups.wards = L.layerGroup().addTo(mapInstance);
+      layerGroups.labels = L.layerGroup().addTo(mapInstance);
       layerGroups.hra = L.layerGroup().addTo(mapInstance);
+      layerGroups.events = L.layerGroup().addTo(mapInstance);
+      layerGroups.outbreaks = L.layerGroup().addTo(mapInstance);
+
+      // Fallback HTTP fetch if nmc_map_data.js wasn't loaded
+      if (!nmcMapData) {
+        Promise.all([
+          fetch('nmc-nagpur-map-export/nmc_zones_wards_mapping.json').then(r => r.json()),
+          fetch('nmc-nagpur-map-export/nmc_wards_simplified.geojson').then(r => r.json())
+        ]).then(([mapping, geojson]) => {
+          nmcMapData = { mapping, geojson };
+          updateMapMarkers(currentMapDataSnapshot.outbreaks, currentMapDataSnapshot.events);
+        }).catch(err => console.warn('Could not load NMC GeoJSON fallback:', err));
+      }
+    }
+
+    function renderWardBoundaries(outbreaks, events, visibleHra) {
+      if (!mapInstance || !layerGroups.wards || !layerGroups.labels) return;
+      layerGroups.wards.clearLayers();
+      layerGroups.labels.clearLayers();
+      zoneBoundsMap = {};
+      allWardsBounds = null;
+
+      const geoData = nmcMapData && nmcMapData.geojson;
+      if (!geoData || !geoData.features) {
+        const wc = document.getElementById('map-count-wards');
+        if (wc) wc.textContent = '0';
+        return;
+      }
+
+      const hasZoneFilter = currentFilters.zones && currentFilters.zones.length > 0 && currentFilters.zones.length < 10;
+
+      // Aggregate live stats per Prabhag (via point-in-polygon) & per Zone
+      const prabhagStats = {};
+      const zoneStats = {};
+      const ensurePrabhag = pNo => {
+        if (!prabhagStats[pNo]) prabhagStats[pNo] = { ob: 0, ev: 0, hra: 0 };
+        return prabhagStats[pNo];
+      };
+      const ensureZone = zKey => {
+        if (!zoneStats[zKey]) zoneStats[zKey] = { cases: 0, sent: 0, notPotable: 0, ob: 0, ev: 0, hra: 0 };
+        return zoneStats[zKey];
+      };
+
+      outbreaks.forEach(o => {
+        ensureZone(o.zone).ob++;
+        const d = detectWardFromCoordinates(o.lat, o.lng);
+        if (d) ensurePrabhag(d.prabhagNo).ob++;
+      });
+      events.forEach(e => {
+        ensureZone(e.zone).ev++;
+        const d = detectWardFromCoordinates(e.lat, e.lng);
+        if (d) ensurePrabhag(d.prabhagNo).ev++;
+      });
+      visibleHra.forEach(h => {
+        ensureZone(h.zone).hra++;
+        const d = detectWardFromCoordinates(h.lat, h.lng);
+        if (d) ensurePrabhag(d.prabhagNo).hra++;
+      });
+      filteredLinelist.forEach(c => {
+        ensureZone(c.zone).cases++;
+      });
+      const hasMonthFilter = currentFilters.months && currentFilters.months.length > 0;
+      rawData.waterSampleZonewise.forEach(w => {
+        if (hasMonthFilter && !currentFilters.months.includes(w.month)) return;
+        const zs = ensureZone(w.zone);
+        zs.sent += w.sent;
+        zs.notPotable += w.notPotable;
+      });
+
+      const geoLayer = L.geoJSON(geoData, {
+        pane: 'wardsPane',
+        style: function(feature) {
+          const zNo = feature.properties.zoneNo;
+          const zKey = `Zone ${zNo}`;
+          const color = NMC_ZONE_COLORS[zNo] || '#38bdf8';
+          const isSelected = !hasZoneFilter || currentFilters.zones.includes(zKey);
+          return {
+            color: color,
+            weight: isSelected ? 1.6 : 0.8,
+            opacity: isSelected ? 0.9 : 0.35,
+            fillColor: color,
+            fillOpacity: isSelected ? 0.16 : 0.04,
+            dashArray: isSelected ? '' : '3 3'
+          };
+        },
+        onEachFeature: function(feature, layer) {
+          const props = feature.properties;
+          const pNo = props.prabhagNo;
+          const zNo = props.zoneNo;
+          const zKey = `Zone ${zNo}`;
+          const zName = ZONE_NAMES[zKey] || props.zoneName || '';
+          const color = NMC_ZONE_COLORS[zNo] || '#38bdf8';
+          const isSelected = !hasZoneFilter || currentFilters.zones.includes(zKey);
+
+          // Collect zone & city bounding boxes for smooth fitBounds navigation
+          const b = layer.getBounds();
+          if (b && b.isValid()) {
+            if (!zoneBoundsMap[zKey]) zoneBoundsMap[zKey] = L.latLngBounds(b.getSouthWest(), b.getNorthEast());
+            else zoneBoundsMap[zKey].extend(b);
+
+            if (!allWardsBounds) allWardsBounds = L.latLngBounds(b.getSouthWest(), b.getNorthEast());
+            else allWardsBounds.extend(b);
+          }
+
+          // Hover highlight & compact tooltip
+          layer.on({
+            mouseover: function(e) {
+              const target = e.target;
+              target.setStyle({ weight: 2.8, fillOpacity: 0.34, opacity: 1 });
+              target.bringToFront();
+            },
+            mouseout: function(e) {
+              geoLayer.resetStyle(e.target);
+            }
+          });
+
+          layer.bindTooltip(
+            `<div style="line-height:1.35">
+               <strong style="color:${color}">●</strong> <strong>${props.prabhagName}</strong><br/>
+               <span style="color:#cbd5e1">${zKey} — ${zName}</span>
+             </div>`,
+            { sticky: true, direction: 'top', className: 'nmc-ward-tooltip' }
+          );
+
+          // Detailed popup on click
+          const ps = prabhagStats[pNo] || { ob: 0, ev: 0, hra: 0 };
+          const zs = zoneStats[zKey] || { cases: 0, sent: 0, notPotable: 0, ob: 0, ev: 0, hra: 0 };
+          const waterRate = zs.sent > 0 ? ((zs.notPotable / zs.sent) * 100).toFixed(1) : '0.0';
+
+          layer.bindPopup(`
+            <div style="font-family:var(--font-main);min-width:220px;color:#0f172a">
+              <span class="popup-badge" style="background:${color};color:white;">${zKey} • ${zName.toUpperCase()}</span>
+              <h4 style="margin:3px 0 6px;font-size:14px;color:#0f172a">${props.prabhagName}</h4>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:11.5px;color:#334155;margin-bottom:6px;padding:6px 8px;background:#f1f5f9;border-radius:6px">
+                <div><strong>Ward Outbreaks:</strong> ${ps.ob}</div>
+                <div><strong>Ward Events:</strong> ${ps.ev}</div>
+                <div><strong>Ward HRA Sites:</strong> ${ps.hra}</div>
+                <div><strong>Zone Cases:</strong> ${zs.cases}</div>
+                <div style="grid-column:1 / -1"><strong>Zone Water Fail Rate:</strong> ${waterRate}% (${zs.notPotable}/${zs.sent})</div>
+              </div>
+              <button type="button" onclick="zoomToZone('${zKey}')" style="width:100%;font-size:11px;font-weight:600;background:${color};color:#fff;border:none;padding:5px 8px;border-radius:5px;cursor:pointer">
+                Zoom to ${zKey} (${zName})
+              </button>
+            </div>
+          `);
+
+          // Compact Prabhag number label at centroid
+          if (props.centroid && props.centroid.lat && props.centroid.lng) {
+            const labelIcon = L.divIcon({
+              className: 'prabhag-label-wrapper',
+              html: `<span class="prabhag-label-pill" style="border-color:${color};opacity:${isSelected ? 0.95 : 0.4}">P${pNo}</span>`,
+              iconSize: [0, 0]
+            });
+            L.marker([props.centroid.lat, props.centroid.lng], {
+              icon: labelIcon,
+              interactive: false,
+              pane: 'labelsPane'
+            }).addTo(layerGroups.labels);
+          }
+        }
+      });
+
+      layerGroups.wards.addLayer(geoLayer);
+
+      const wardsCountEl = document.getElementById('map-count-wards');
+      if (wardsCountEl) wardsCountEl.textContent = geoData.features.length;
     }
 
     function updateMapMarkers(outbreaks, events) {
+      currentMapDataSnapshot = { outbreaks, events };
       if (!mapInstance) return;
 
       layerGroups.outbreaks.clearLayers();
       layerGroups.events.clearLayers();
       layerGroups.hra.clearLayers();
 
-      // 1. Outbreaks (Pulsing Red Marker)
-      outbreaks.forEach(o => {
-        if (!o.lat || !o.lng) return;
-        const icon = L.divIcon({
-          className: 'custom-pulse-marker',
-          html: `<div class="pulse-ring"></div><div class="pulse-core"></div>`,
-          iconSize: [32, 32],
-          iconAnchor: [16, 16]
-        });
+      // 1. High Risk Areas (Teal Circle Markers) — respects Zone multi-select filter
+      const hasZoneFilter = currentFilters.zones && currentFilters.zones.length > 0;
+      const visibleHra = rawData.highRiskAreas.filter(h => {
+        if (hasZoneFilter && !currentFilters.zones.includes(h.zone)) return false;
+        return true;
+      });
 
-        const popupContent = `
-          <div style="font-family:var(--font-main);min-width:200px;color:#0f172a">
-            <span class="popup-badge" style="background:#f43f5e;color:white;">OUTBREAK DECLARATION</span>
-            <h4 style="margin:2px 0 6px;font-size:14px;color:#0f172a">${o.disease}</h4>
-            <p style="margin:0 0 4px;font-size:12px;color:#475569"><strong>Zone:</strong> ${o.zone} (${o.zoneName})</p>
-            <p style="margin:0 0 4px;font-size:12px;color:#475569"><strong>Month:</strong> ${o.month}</p>
-            <p style="margin:0 0 6px;font-size:12px;color:#334155"><strong>Area:</strong> ${o.area}</p>
-            ${o.mapUrl ? `<a href="${o.mapUrl}" target="_blank" style="display:inline-block;font-size:11px;background:#0284c7;color:white;padding:3px 8px;border-radius:4px;text-decoration:none">Open Google Maps Link &nearr;</a>` : ''}
+      let mappedHraCount = 0;
+      visibleHra.forEach(h => {
+        if (!h.lat || !h.lng) return;
+        mappedHraCount++;
+        const hm = L.circleMarker([h.lat, h.lng], {
+          radius: 5,
+          fillColor: '#06b6d4',
+          color: '#ffffff',
+          weight: 1.5,
+          opacity: 0.9,
+          fillOpacity: 0.75
+        }).bindPopup(`
+          <div style="font-family:var(--font-main);color:#0f172a">
+            <span class="popup-badge" style="background:#06b6d4;color:white;">HIGH RISK AREA</span>
+            <h4 style="margin:2px 0;font-size:13px">${h.area}</h4>
+            <p style="margin:0 0 2px;font-size:12px"><strong>Zone:</strong> ${h.zone} (${h.zoneName})</p>
+            ${formatDetectedWardHtml(h.lat, h.lng, h.zone)}
+            <p style="margin:0;font-size:11px;color:#64748b">GPS: ${h.lat.toFixed(5)}, ${h.lng.toFixed(5)}</p>
           </div>
-        `;
-
-        const m = L.marker([o.lat, o.lng], { icon: icon }).bindPopup(popupContent);
-        layerGroups.outbreaks.addLayer(m);
+        `);
+        layerGroups.hra.addLayer(hm);
       });
 
       // 2. Events (Amber Circle Marker)
@@ -2950,51 +3402,56 @@
           opacity: 1,
           fillOpacity: 0.85
         }).bindPopup(`
-          <div style="font-family:var(--font-main);min-width:180px;color:#0f172a">
+          <div style="font-family:var(--font-main);min-width:190px;color:#0f172a">
             <span class="popup-badge" style="background:#f59e0b;color:white;">DISEASE EVENT</span>
             <h4 style="margin:2px 0;font-size:13px">${e.disease}</h4>
-            <p style="margin:0;font-size:12px"><strong>Zone:</strong> ${e.zone} (${e.zoneName})</p>
-            <p style="margin:0;font-size:12px"><strong>Month:</strong> ${e.month}</p>
+            <p style="margin:0 0 2px;font-size:12px"><strong>Zone:</strong> ${e.zone} (${e.zoneName})</p>
+            ${formatDetectedWardHtml(e.lat, e.lng, e.zone)}
+            <p style="margin:0 0 2px;font-size:12px"><strong>Month:</strong> ${e.month}</p>
             <p style="margin:4px 0 0;font-size:11px;color:#475569">${e.area}</p>
           </div>
         `);
         layerGroups.events.addLayer(cm);
       });
 
-      // 3. High Risk Areas (Teal Circle Markers)
-      const visibleHra = rawData.highRiskAreas.filter(h => {
-        if (currentFilters.zone !== 'ALL' && h.zone !== currentFilters.zone) return false;
-        return true;
+      // 3. Outbreaks (Pulsing Red Marker)
+      outbreaks.forEach(o => {
+        if (!o.lat || !o.lng) return;
+        const icon = L.divIcon({
+          className: 'custom-pulse-marker',
+          html: `<div class="pulse-ring"></div><div class="pulse-core"></div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16]
+        });
+
+        const popupContent = `
+          <div style="font-family:var(--font-main);min-width:210px;color:#0f172a">
+            <span class="popup-badge" style="background:#f43f5e;color:white;">OUTBREAK DECLARATION</span>
+            <h4 style="margin:2px 0 6px;font-size:14px;color:#0f172a">${o.disease}</h4>
+            <p style="margin:0 0 4px;font-size:12px;color:#475569"><strong>Zone:</strong> ${o.zone} (${o.zoneName})</p>
+            ${formatDetectedWardHtml(o.lat, o.lng, o.zone)}
+            <p style="margin:0 0 4px;font-size:12px;color:#475569"><strong>Month:</strong> ${o.month}</p>
+            <p style="margin:0 0 6px;font-size:12px;color:#334155"><strong>Area:</strong> ${o.area}</p>
+            ${o.mapUrl ? `<a href="${o.mapUrl}" target="_blank" style="display:inline-block;font-size:11px;background:#0284c7;color:white;padding:3px 8px;border-radius:4px;text-decoration:none">Open Google Maps Link &nearr;</a>` : ''}
+          </div>
+        `;
+
+        const m = L.marker([o.lat, o.lng], { icon: icon }).bindPopup(popupContent);
+        layerGroups.outbreaks.addLayer(m);
       });
 
-      visibleHra.forEach(h => {
-        if (!h.lat || !h.lng) return;
-        const hm = L.circleMarker([h.lat, h.lng], {
-          radius: 5,
-          fillColor: '#06b6d4',
-          color: '#ffffff',
-          weight: 1.5,
-          opacity: 0.9,
-          fillOpacity: 0.75
-        }).bindPopup(`
-          <div style="font-family:var(--font-main);color:#0f172a">
-            <span class="popup-badge" style="background:#06b6d4;color:white;">HIGH RISK AREA</span>
-            <h4 style="margin:2px 0;font-size:13px">${h.area}</h4>
-            <p style="margin:0;font-size:12px"><strong>Zone:</strong> ${h.zone} (${h.zoneName})</p>
-            <p style="margin:0;font-size:11px;color:#64748b">GPS: ${h.lat.toFixed(5)}, ${h.lng.toFixed(5)}</p>
-          </div>
-        `);
-        layerGroups.hra.addLayer(hm);
-      });
+      // 4. Render NMC 38-Prabhag / 10-Zone boundaries & labels underneath
+      renderWardBoundaries(outbreaks, events, visibleHra);
 
       document.getElementById('map-count-ob').textContent = outbreaks.length;
       document.getElementById('map-count-ev').textContent = events.length;
-      document.getElementById('map-count-hra').textContent = visibleHra.length;
+      document.getElementById('map-count-hra').textContent = mappedHraCount;
     }
 
     function toggleMapLayer(layerName) {
-      const isChecked = document.getElementById(`layer-${layerName}`).checked;
-      if (isChecked) {
+      const cb = document.getElementById(`layer-${layerName}`);
+      if (!cb || !mapInstance || !layerGroups[layerName]) return;
+      if (cb.checked) {
         mapInstance.addLayer(layerGroups[layerName]);
       } else {
         mapInstance.removeLayer(layerGroups[layerName]);
@@ -3005,17 +3462,29 @@
       if (!lat || !lng) return;
       switchTab('tab-gis');
       mapInstance.setView([lat, lng], 15);
-      
+      const detected = detectWardFromCoordinates(lat, lng);
+      const wardLine = detected ? `<br/><span style="font-size:11px;color:#475569">${detected.prabhagName} • ${detected.zoneKey} (${detected.zoneName})</span>` : '';
+
       // Flash popup
       L.popup()
         .setLatLng([lat, lng])
-        .setContent(`<div style="font-family:var(--font-main)"><strong>${title}</strong><br>${area}</div>`)
+        .setContent(`<div style="font-family:var(--font-main)"><strong>${title}</strong><br/>${area}${wardLine}</div>`)
         .openOn(mapInstance);
     }
 
     function zoomToZone(zoneKey) {
+      if (!mapInstance) return;
+      const sel = document.getElementById('map-zone-quickjump');
+      if (sel && sel.value !== zoneKey) sel.value = zoneKey;
+
       if (zoneKey === 'ALL') {
-        mapInstance.setView([21.1458, 79.0882], 12);
+        if (allWardsBounds && allWardsBounds.isValid()) {
+          mapInstance.fitBounds(allWardsBounds, { padding: [24, 24] });
+        } else {
+          mapInstance.setView([21.1458, 79.0882], 11.7);
+        }
+      } else if (zoneBoundsMap[zoneKey] && zoneBoundsMap[zoneKey].isValid()) {
+        mapInstance.fitBounds(zoneBoundsMap[zoneKey], { padding: [36, 36] });
       } else if (ZONE_COORDINATES[zoneKey]) {
         mapInstance.setView(ZONE_COORDINATES[zoneKey], 14);
       }

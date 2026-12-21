@@ -20,7 +20,7 @@ Interactive Epidemiological Intelligence Dashboard for the **Nagpur Municipal Co
 2. **Clinical Trends & Demographics**: Monthly diagnosis stacked trajectories, age cohort pyramid (Male vs Female), and facility admissions velocity.
 3. **Zonewise Risk Analysis**: Zone Risk Vulnerability Matrix cross-referencing cases, water testing failure rate, slum density, and outbreaks.
 4. **Water Quality Lab Hub**: Potable vs non-potable monthly breakdown and zone contamination leaderboard.
-5. **GIS Interactive Field Map (Leaflet.js)**: Multi-layer map toggling Outbreaks (radar pulsing pins), Disease Events, and 94 High-Risk Areas with quick-zone focus.
+5. **GIS Interactive Field Map (Leaflet.js)**: Multi-layer map featuring official **NMC 10-Zone & 38-Prabhag boundary GeoJSON polygons**, compact Prabhag labels, clickable zone legend, automatic point-in-polygon Prabhag detection in popups, plus Outbreaks (radar pulsing pins), Disease Events, and geocoded High-Risk Areas with `fitBounds` quick-zone focus.
 6. **Case Linelist Explorer**: Searchable, filterable table for all 511 records with instant CSV download.
 
 ---
@@ -40,10 +40,17 @@ Then navigate to: `http://localhost:8085/`
 
 ## 📁 Repository Structure
 ```
-├── index.html            # Main interactive dashboard application
-├── data.js               # Clean surveillance dataset bundle (511 cases, GIS, water samples)
-├── clean_data.json       # Structured JSON dataset across all 5 sheets
-├── serve.ps1             # Local lightweight HTTP server
-├── .gitignore            # Git ignore file for temporary scripts
-└── README.md             # Project documentation
+├── index.html                  # Main interactive dashboard application
+├── data.js                     # Clean surveillance dataset bundle (511 cases, GIS, water samples)
+├── nmc_map_data.js             # Browser bundle of NMC 10-Zone & 38-Prabhag GIS boundaries
+├── clean_data.json             # Structured JSON dataset across all 5 sheets
+├── nmc-nagpur-map-export/      # Source NMC GeoJSON, zone-ward mapping JSON, and TS utilities
+│   ├── nmc_wards_full.geojson
+│   ├── nmc_wards_simplified.geojson
+│   ├── nmc_zones_wards_mapping.json
+│   ├── wardMapping.ts
+│   └── README.md
+├── serve.ps1                   # Local lightweight HTTP server
+├── .gitignore                  # Git ignore file for temporary scripts
+└── README.md                   # Project documentation
 ```
