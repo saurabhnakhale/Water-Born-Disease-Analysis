@@ -1160,9 +1160,6 @@
         <button class="tab-btn" data-tab="tab-gis" onclick="switchTab('tab-gis')">
           <i data-lucide="map-pin"></i> GIS Field Map
         </button>
-        <button class="tab-btn" data-tab="tab-linelist" onclick="switchTab('tab-linelist')">
-          <i data-lucide="database"></i> Case Linelist
-        </button>
       </nav>
 
       <div class="navbar-actions">
@@ -1752,60 +1749,6 @@
         </div>
       </section>
 
-      <!-- TAB 6: CASE LINELIST EXPLORER -->
-      <section id="tab-linelist" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <div class="card-title">
-                <i data-lucide="database" style="color:var(--primary)"></i>
-                Epidemiological Clinical Cases Linelist Explorer
-              </div>
-              <div class="card-desc">Individual de-identified patient surveillance clinical cases with real-time multi-column search</div>
-            </div>
-            <div style="display:flex;gap:10px;align-items:center">
-              <input type="text" id="table-search" class="search-input" placeholder="Search patient, address, diagnosis..." oninput="onLinelistSearch(this.value)" style="width:260px" />
-              <button class="btn-action primary" onclick="exportFilteredData()">
-                <i data-lucide="file-spread-sheet"></i> Export Filtered CSV
-              </button>
-            </div>
-          </div>
-          <div class="card-body" style="padding:0">
-            <div class="data-table-wrap">
-              <table class="data-table" id="table-linelist">
-                <thead>
-                  <tr>
-                    <th>Sr</th>
-                    <th>Month</th>
-                    <th>Adm Date</th>
-                    <th>Zone</th>
-                    <th>Patient Name</th>
-                    <th>Age</th>
-                    <th>Sex</th>
-                    <th>Address / Locality</th>
-                    <th>Standard Diagnosis</th>
-                    <th>Original Diagnosis</th>
-                    <th>Hospital</th>
-                  </tr>
-                </thead>
-                <tbody id="linelist-body">
-                  <!-- Dynamic rows -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <!-- Pagination -->
-          <div class="pagination">
-            <div id="pagination-info">Showing 1 - 25 of 511 records</div>
-            <div class="page-btn-group">
-              <button class="page-btn" id="btn-page-prev" onclick="changePage(-1)"><i data-lucide="chevron-left" style="width:14px;height:14px"></i> Prev</button>
-              <span id="page-num-display" style="padding:4px 8px;font-size:0.75rem;color:var(--text-muted)">Page 1 of 21</span>
-              <button class="page-btn" id="btn-page-next" onclick="changePage(1)">Next <i data-lucide="chevron-right" style="width:14px;height:14px"></i></button>
-            </div>
-          </div>
-        </div>
-      </section>
-
     </main>
   </div>
 
@@ -1830,8 +1773,6 @@
     };
 
     let filteredLinelist = [...rawData.linelist];
-    let linelistPage = 1;
-    const PAGE_SIZE = 25;
 
     // Map & Chart references
     let mapInstance = null;
@@ -2294,12 +2235,8 @@
       document.querySelectorAll('#diagnosis-pills-container .pill-btn').forEach(b => b.classList.remove('active'));
       const firstPill = document.querySelector('#diagnosis-pills-container .pill-btn');
       if (firstPill) firstPill.classList.add('active');
-      // Reset table search
-      const searchBox = document.getElementById('table-search');
-      if (searchBox) searchBox.value = '';
       currentFilters.search = '';
 
-      linelistPage = 1;
       updateDashboardData();
     }
 
@@ -2389,7 +2326,6 @@
       renderZonewiseAnalysis();
       renderWaterCharts();
       renderOutbreakFeed(filteredOutbreaks, filteredEvents);
-      renderLinelistTable();
       updateMapMarkers(filteredOutbreaks, filteredEvents);
     }
 
@@ -3061,61 +2997,6 @@
       lucide.createIcons();
     }
 
-    // Linelist Search & Table Pagination
-    function onLinelistSearch(val) {
-      currentFilters.search = val;
-      linelistPage = 1;
-      updateDashboardData();
-    }
-
-    function changePage(delta) {
-      const totalPages = Math.ceil(filteredLinelist.length / PAGE_SIZE) || 1;
-      linelistPage += delta;
-      if (linelistPage < 1) linelistPage = 1;
-      if (linelistPage > totalPages) linelistPage = totalPages;
-      renderLinelistTable();
-    }
-
-    function renderLinelistTable() {
-      const tbody = document.getElementById('linelist-body');
-      tbody.innerHTML = '';
-
-      const total = filteredLinelist.length;
-      const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
-      if (linelistPage > totalPages) linelistPage = totalPages;
-
-      const start = (linelistPage - 1) * PAGE_SIZE;
-      const end = Math.min(start + PAGE_SIZE, total);
-      const pageData = filteredLinelist.slice(start, end);
-
-      document.getElementById('pagination-info').textContent = total === 0 ? 'No records matching filters' : `Showing ${start + 1} - ${end} of ${total} records`;
-      document.getElementById('page-num-display').textContent = `Page ${linelistPage} of ${totalPages}`;
-      document.getElementById('btn-page-prev').disabled = linelistPage <= 1;
-      document.getElementById('btn-page-next').disabled = linelistPage >= totalPages;
-
-      pageData.forEach(p => {
-        const tr = document.createElement('tr');
-        let diagColor = 'badge-info';
-        if (p.diagnosisCategory.includes('Cholera')) diagColor = 'badge-high';
-        else if (p.diagnosisCategory.includes('Hepatitis')) diagColor = 'badge-med';
-
-        tr.innerHTML = `
-          <td>${p.id}</td>
-          <td>${p.month}</td>
-          <td><span style="font-family:var(--font-mono);font-size:0.75rem">${p.admissionDate || '-'}</span></td>
-          <td><strong>${p.zone}</strong></td>
-          <td>${p.name}</td>
-          <td>${p.age !== null ? p.age : '-'}</td>
-          <td><span class="badge-pill ${p.gender === 'M' ? 'badge-info' : 'badge-med'}">${p.gender}</span></td>
-          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${p.address}">${p.address || '-'}</td>
-          <td><span class="badge-pill ${diagColor}">${p.diagnosisCategory}</span></td>
-          <td style="color:var(--text-muted);font-size:0.75rem">${p.rawDiagnosis}</td>
-          <td>${p.hospital}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
     // NMC Ward/Prabhag & Point-in-Polygon Mapping Utilities (adapted from nmc-nagpur-map-export/wardMapping.ts)
     function cleanWardName(rawWard) {
       if (rawWard === undefined || rawWard === null || rawWard === '') return 'Unknown';
@@ -3557,39 +3438,6 @@
       } else if (ZONE_COORDINATES[zoneKey]) {
         mapInstance.setView(ZONE_COORDINATES[zoneKey], 14);
       }
-    }
-
-    // CSV Export of Filtered Data
-    function exportFilteredData() {
-      if (filteredLinelist.length === 0) {
-        alert('No clinical cases to export with current filters.');
-        return;
-      }
-
-      const headers = ["Sr No", "Month", "Admission Date", "Zone", "Zone Name", "Patient Name", "Age", "Gender", "Address", "Diagnosis Category", "Original Diagnosis", "Hospital"];
-      const rows = filteredLinelist.map(p => [
-        p.id,
-        `"${p.month}"`,
-        `"${p.admissionDate || ''}"`,
-        `"${p.zone}"`,
-        `"${p.zoneName}"`,
-        `"${(p.name || '').replace(/"/g, '""')}"`,
-        p.age !== null ? p.age : '',
-        `"${p.gender}"`,
-        `"${(p.address || '').replace(/"/g, '""')}"`,
-        `"${p.diagnosisCategory}"`,
-        `"${(p.rawDiagnosis || '').replace(/"/g, '""')}"`,
-        `"${p.hospital}"`
-      ]);
-
-      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `NMC_ADD_Surveillance_Export_${new Date().toISOString().slice(0,10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
     }
   </script>
 </body>
