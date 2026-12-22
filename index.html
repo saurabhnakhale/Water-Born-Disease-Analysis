@@ -73,10 +73,47 @@
       min-height: 100vh;
       overflow-x: hidden;
       background-image: 
-        radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.1) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.08) 0px, transparent 50%),
-        radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.06) 0px, transparent 50%);
+        radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.14) 0px, transparent 55%),
+        radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.11) 0px, transparent 55%),
+        radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.08) 0px, transparent 55%);
       background-attachment: fixed;
+      transition: background-color 0.35s ease;
+    }
+
+    /* Distinct Background Themes per Active Tab */
+    body[data-active-tab="tab-overview"] {
+      background-color: #09111f;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.18) 0px, transparent 55%),
+        radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.14) 0px, transparent 55%);
+    }
+
+    body[data-active-tab="tab-trends"] {
+      background-color: #110c24;
+      background-image:
+        radial-gradient(at 12% 0%, rgba(139, 92, 246, 0.2) 0px, transparent 55%),
+        radial-gradient(at 92% 92%, rgba(236, 72, 153, 0.14) 0px, transparent 55%);
+    }
+
+    body[data-active-tab="tab-zones"] {
+      background-color: #1a0d15;
+      background-image:
+        radial-gradient(at 8% 0%, rgba(244, 63, 94, 0.18) 0px, transparent 55%),
+        radial-gradient(at 92% 95%, rgba(245, 158, 11, 0.14) 0px, transparent 55%);
+    }
+
+    body[data-active-tab="tab-water"] {
+      background-color: #06191d;
+      background-image:
+        radial-gradient(at 5% 8%, rgba(16, 185, 129, 0.2) 0px, transparent 55%),
+        radial-gradient(at 95% 92%, rgba(6, 182, 212, 0.16) 0px, transparent 55%);
+    }
+
+    body[data-active-tab="tab-gis"] {
+      background-color: #0b1620;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(20, 184, 166, 0.18) 0px, transparent 55%),
+        radial-gradient(at 90% 90%, rgba(56, 189, 248, 0.15) 0px, transparent 55%);
     }
 
     /* Scrollbar */
@@ -1367,7 +1404,7 @@
     }
   </style>
 </head>
-<body>
+<body data-active-tab="tab-overview">
   <div class="app-container">
     
     <!-- Top Navigation Header -->
@@ -2356,6 +2393,7 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
 
+      document.body.dataset.activeTab = tabId;
       const activeBtn = document.querySelector(`[data-tab="${tabId}"]`);
       const activePanel = document.getElementById(tabId);
       if (activeBtn) activeBtn.classList.add('active');
