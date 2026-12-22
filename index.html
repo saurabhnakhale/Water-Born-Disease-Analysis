@@ -131,47 +131,7 @@
         radial-gradient(at 90% 90%, rgba(56, 189, 248, 0.15) 0px, transparent 55%);
     }
 
-    /* User-Selected Global Theme Overrides */
-    body[data-theme="ocean"] {
-      --bg-card: rgba(12, 24, 46, 0.84);
-      --bg-card-hover: rgba(18, 35, 66, 0.92);
-      --border-subtle: rgba(6, 182, 212, 0.22);
-      background-color: #09111f;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.2) 0px, transparent 55%),
-        radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.16) 0px, transparent 55%);
-    }
-
-    body[data-theme="violet"] {
-      --bg-card: rgba(25, 18, 52, 0.84);
-      --bg-card-hover: rgba(36, 26, 74, 0.92);
-      --border-subtle: rgba(139, 92, 246, 0.24);
-      background-color: #110c24;
-      background-image:
-        radial-gradient(at 12% 0%, rgba(139, 92, 246, 0.22) 0px, transparent 55%),
-        radial-gradient(at 92% 92%, rgba(236, 72, 153, 0.15) 0px, transparent 55%);
-    }
-
-    body[data-theme="emerald"] {
-      --bg-card: rgba(9, 34, 39, 0.84);
-      --bg-card-hover: rgba(14, 49, 56, 0.92);
-      --border-subtle: rgba(16, 185, 129, 0.24);
-      background-color: #06191d;
-      background-image:
-        radial-gradient(at 5% 8%, rgba(16, 185, 129, 0.22) 0px, transparent 55%),
-        radial-gradient(at 95% 92%, rgba(6, 182, 212, 0.17) 0px, transparent 55%);
-    }
-
-    body[data-theme="crimson"] {
-      --bg-card: rgba(38, 17, 29, 0.84);
-      --bg-card-hover: rgba(54, 24, 41, 0.92);
-      --border-subtle: rgba(244, 63, 94, 0.24);
-      background-color: #1a0d15;
-      background-image:
-        radial-gradient(at 8% 0%, rgba(244, 63, 94, 0.2) 0px, transparent 55%),
-        radial-gradient(at 92% 95%, rgba(245, 158, 11, 0.15) 0px, transparent 55%);
-    }
-
+    /* User-Selected Light Theme Override (Default = Dark) */
     body[data-theme="light"] {
       --bg-main: #f1f5f9;
       --bg-surface: #ffffff;
@@ -1886,37 +1846,9 @@
               </button>
             </div>
           </div>
-          <div class="multiselect-dropdown" id="theme-dropdown">
-            <button type="button" class="btn-action" id="theme-dropdown-btn" onclick="toggleDropdown('theme-dropdown-menu', event)" title="Change Dashboard Theme Colors">
-              <i data-lucide="palette"></i> Theme <i data-lucide="chevron-down" style="width:13px;height:13px"></i>
-            </button>
-            <div class="multiselect-menu" id="theme-dropdown-menu" style="right:0;left:auto;min-width:205px;padding:6px">
-              <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="setDashboardTheme('auto')">
-                <span class="theme-swatch" style="background:linear-gradient(135deg,#06b6d4,#8b5cf6,#10b981)"></span>
-                <span>Per-Tab Dynamic</span>
-              </button>
-              <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="setDashboardTheme('ocean')">
-                <span class="theme-swatch" style="background:#09111f;border-color:#06b6d4"></span>
-                <span>Ocean Cyan</span>
-              </button>
-              <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="setDashboardTheme('violet')">
-                <span class="theme-swatch" style="background:#110c24;border-color:#8b5cf6"></span>
-                <span>Royal Violet</span>
-              </button>
-              <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="setDashboardTheme('emerald')">
-                <span class="theme-swatch" style="background:#06191d;border-color:#10b981"></span>
-                <span>Emerald Teal</span>
-              </button>
-              <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="setDashboardTheme('crimson')">
-                <span class="theme-swatch" style="background:#1a0d15;border-color:#f43f5e"></span>
-                <span>Crimson Amber</span>
-              </button>
-              <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="setDashboardTheme('light')">
-                <span class="theme-swatch" style="background:#f1f5f9;border-color:#0284c7"></span>
-                <span>Classic Light</span>
-              </button>
-            </div>
-          </div>
+          <button type="button" class="btn-action" id="btn-theme-toggle" onclick="toggleDashboardTheme()" title="Switch between Dark and Light theme">
+            <i data-lucide="sun"></i> Light Mode
+          </button>
           <button type="button" class="btn-action" id="btn-view-mode" onclick="toggleViewMode()" title="Switch between Desktop and Mobile layout">
             <i data-lucide="smartphone"></i> Mobile View
           </button>
@@ -2545,7 +2477,7 @@
 
     // Initialize Dashboard on DOM Load
     document.addEventListener('DOMContentLoaded', () => {
-      const savedTheme = localStorage.getItem('nmc_dashboard_theme') || 'auto';
+      const savedTheme = localStorage.getItem('nmc_dashboard_theme') === 'light' ? 'light' : 'dark';
       setDashboardTheme(savedTheme, false);
       const savedView = localStorage.getItem('nmc_view_mode') || (window.innerWidth <= 900 ? 'mobile' : 'desktop');
       setViewMode(savedView, false);
@@ -2581,22 +2513,26 @@
       setViewMode(current === 'mobile' ? 'desktop' : 'mobile', true);
     }
 
-    function setDashboardTheme(themeName, closeMenu = true) {
-      if (!themeName || themeName === 'auto') {
-        delete document.body.dataset.theme;
-        localStorage.setItem('nmc_dashboard_theme', 'auto');
+    function setDashboardTheme(themeName, persist = true) {
+      const mode = themeName === 'light' ? 'light' : 'dark';
+      if (mode === 'light') {
+        document.body.dataset.theme = 'light';
       } else {
-        document.body.dataset.theme = themeName;
-        localStorage.setItem('nmc_dashboard_theme', themeName);
+        delete document.body.dataset.theme;
       }
-      if (closeMenu) closeThemeMenu();
+      if (persist) localStorage.setItem('nmc_dashboard_theme', mode);
+      const btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.innerHTML = mode === 'light'
+          ? '<i data-lucide="moon"></i> Dark Mode'
+          : '<i data-lucide="sun"></i> Light Mode';
+        if (window.lucide) lucide.createIcons();
+      }
     }
 
-    function closeThemeMenu() {
-      const tMenu = document.getElementById('theme-dropdown-menu');
-      const tBtn = document.getElementById('theme-dropdown-btn');
-      if (tMenu) tMenu.classList.remove('show');
-      if (tBtn) tBtn.classList.remove('active');
+    function toggleDashboardTheme() {
+      const current = document.body.dataset.theme === 'light' ? 'light' : 'dark';
+      setDashboardTheme(current === 'light' ? 'dark' : 'light', true);
     }
 
     // Dynamically derive sorted chronological month list across all data tabs
@@ -2725,9 +2661,6 @@
         }
         if (!e.target.closest('#report-dropdown')) {
           closeReportMenu();
-        }
-        if (!e.target.closest('#theme-dropdown')) {
-          closeThemeMenu();
         }
       });
     }
