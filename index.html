@@ -1234,20 +1234,27 @@
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Row 2: Disease / Diagnosis Filter Pills with Full Names -->
-      <div class="filter-row">
+        <!-- Diagnosis Multi-Select Filter (all diagnoses in one dropdown) -->
         <div class="filter-group">
           <span class="filter-label"><i data-lucide="stethoscope" style="width:14px;height:14px"></i> Diagnosis:</span>
-          <div class="filter-pills" id="diagnosis-pills-container">
-            <button class="pill-btn active" onclick="setDiagnosisFilter('ALL', this)">All Diagnoses</button>
-            <button class="pill-btn" onclick="setDiagnosisFilter('Acute Gastroenteritis (AGE)', this)" id="pill-age">Acute Gastroenteritis (AGE)</button>
-            <button class="pill-btn" onclick="setDiagnosisFilter('Acute Diarrhoeal Disease (ADD)', this)" id="pill-add">Acute Diarrhoeal Disease (ADD)</button>
-            <button class="pill-btn" onclick="setDiagnosisFilter('Hepatitis A', this)" id="pill-hepa">Acute Hepatitis A</button>
-            <button class="pill-btn" onclick="setDiagnosisFilter('Typhoid / Enteric Fever', this)" id="pill-typhoid">Typhoid / Enteric Fever</button>
-            <button class="pill-btn" onclick="setDiagnosisFilter('Cholera', this)" id="pill-cholera">Cholera</button>
-            <button class="pill-btn" onclick="setDiagnosisFilter('Dysentery', this)" id="pill-dysentery">Dysentery</button>
+          <div class="multiselect-dropdown" id="diagnosis-multiselect">
+            <button type="button" class="multiselect-btn" id="diagnosis-multiselect-btn" onclick="toggleDropdown('diagnosis-multiselect-menu', event)">
+              <span class="btn-text" id="diagnosis-multiselect-label">All Diagnoses</span>
+              <i data-lucide="chevron-down" style="width:14px;height:14px"></i>
+            </button>
+            <div class="multiselect-menu" id="diagnosis-multiselect-menu" style="min-width:290px">
+              <div class="multiselect-actions-bar">
+                <span style="font-weight:600;color:var(--text-secondary);">Select Diagnoses</span>
+                <div>
+                  <button type="button" class="multiselect-action-btn" onclick="selectAllDiagnoses(true)">All</button>
+                  <button type="button" class="multiselect-action-btn" onclick="selectAllDiagnoses(false)">None</button>
+                </div>
+              </div>
+              <div class="multiselect-list" id="diagnosis-checkbox-list">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1361,43 +1368,21 @@
           </div>
         </div>
 
-        <!-- Second Row: Zone Ranking & Outbreak Alert Feed -->
-        <div class="grid-3">
-          <!-- Zone Caseload Bar -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title-group">
-                <div class="card-title">
-                  <i data-lucide="bar-chart-2" style="color:var(--primary)"></i>
-                  Case Burden by Administrative Zone
-                </div>
-                <div class="card-desc">Ranked cumulative cases across Nagpur Municipal Corporation zones and peripheral areas</div>
+        <!-- Second Row: Zone Ranking (Full Width) -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-title">
+                <i data-lucide="bar-chart-2" style="color:var(--primary)"></i>
+                Case Burden by Administrative Zone
               </div>
-              <div class="badge-pill badge-high">Zone 3 Highest (130)</div>
+              <div class="card-desc">Ranked cumulative cases across Nagpur Municipal Corporation zones and peripheral areas</div>
             </div>
-            <div class="card-body">
-              <div class="chart-container">
-                <canvas id="chart-overview-zones"></canvas>
-              </div>
-            </div>
+            <div class="badge-pill badge-high">Zone 3 Highest (130)</div>
           </div>
-
-          <!-- Live Outbreak & Event Feed -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title-group">
-                <div class="card-title">
-                  <i data-lucide="bell-ring" style="color:var(--danger)"></i>
-                  Outbreak & Field Alerts Registry
-                </div>
-                <div class="card-desc">Verified outbreaks and critical disease clusters</div>
-              </div>
-              <span class="badge-pill badge-high">5 Outbreaks</span>
-            </div>
-            <div class="card-body">
-              <div class="alert-feed-list" id="overview-alert-feed">
-                <!-- Dynamically populated -->
-              </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="chart-overview-zones"></canvas>
             </div>
           </div>
         </div>
@@ -1740,7 +1725,7 @@
       dateFrom: '',     // YYYY-MM-DD
       dateTo: '',       // YYYY-MM-DD
       zones: [],        // Array of selected zone strings e.g. ["Zone 1", "Zone 3"], empty = all
-      diagnosis: 'ALL', // 'ALL' or specific full diagnosis category
+      diagnoses: [],    // Array of selected diagnosis categories
       search: ''
     };
 
@@ -1932,8 +1917,8 @@
       currentFilters.zones = [...zones];
       updateZoneButtonLabel();
 
-      // 3. Update Diagnosis pill counts with full disease names
-      updateDiagnosisPillCounts();
+      // 3. Populate Diagnosis Multi-Select List
+      initDiagnosisDropdown();
 
       // Global document listener to close dropdowns when clicking outside
       document.addEventListener('click', (e) => {
@@ -1948,6 +1933,12 @@
           const zBtn = document.getElementById('zone-multiselect-btn');
           if (zMenu) zMenu.classList.remove('show');
           if (zBtn) zBtn.classList.remove('active');
+        }
+        if (!e.target.closest('#diagnosis-multiselect')) {
+          const dMenu = document.getElementById('diagnosis-multiselect-menu');
+          const dBtn = document.getElementById('diagnosis-multiselect-btn');
+          if (dMenu) dMenu.classList.remove('show');
+          if (dBtn) dBtn.classList.remove('active');
         }
       });
     }
@@ -2043,41 +2034,74 @@
       applyFilters();
     }
 
-    // Update Diagnosis pills with full disease names & live counts
-    function updateDiagnosisPillCounts() {
-      const countAge = rawData.linelist.filter(x => x.diagnosisCategory === 'Acute Gastroenteritis (AGE)').length;
-      const countAdd = rawData.linelist.filter(x => x.diagnosisCategory === 'Acute Diarrhoeal Disease (ADD)').length;
-      const countHepA = rawData.linelist.filter(x => x.diagnosisCategory === 'Hepatitis A').length;
-      const countTyphoid = rawData.linelist.filter(x => x.diagnosisCategory === 'Typhoid / Enteric Fever').length;
-      const countCholera = rawData.linelist.filter(x => x.diagnosisCategory === 'Cholera').length;
-      const countDysentery = rawData.linelist.filter(x => x.diagnosisCategory === 'Dysentery').length;
+    // Populate Diagnosis Multi-Select Dropdown with live counts
+    function initDiagnosisDropdown() {
+      const container = document.getElementById('diagnosis-checkbox-list');
+      if (!container) return;
+      container.innerHTML = '';
 
-      const pAge = document.getElementById('pill-age');
-      const pAdd = document.getElementById('pill-add');
-      const pHepA = document.getElementById('pill-hepa');
-      const pTyphoid = document.getElementById('pill-typhoid');
-      const pCholera = document.getElementById('pill-cholera');
-      const pDysentery = document.getElementById('pill-dysentery');
+      const orderedCategories = [
+        { value: 'Acute Gastroenteritis (AGE)', label: 'Acute Gastroenteritis (AGE)' },
+        { value: 'Acute Diarrhoeal Disease (ADD)', label: 'Acute Diarrhoeal Disease (ADD)' },
+        { value: 'Hepatitis A', label: 'Acute Hepatitis A' },
+        { value: 'Typhoid / Enteric Fever', label: 'Typhoid / Enteric Fever' },
+        { value: 'Cholera', label: 'Cholera' },
+        { value: 'Dysentery', label: 'Dysentery' },
+        { value: 'Other / Non-specific', label: 'Other / Non-specific' }
+      ];
 
-      if (pAge) pAge.textContent = `Acute Gastroenteritis (AGE) (${countAge})`;
-      if (pAdd) pAdd.textContent = `Acute Diarrhoeal Disease (ADD) (${countAdd})`;
-      if (pHepA) pHepA.textContent = `Acute Hepatitis A (${countHepA})`;
-      if (pTyphoid) pTyphoid.textContent = `Typhoid / Enteric Fever (${countTyphoid})`;
-      if (pCholera) pCholera.textContent = `Cholera (${countCholera})`;
-      if (pDysentery) pDysentery.textContent = `Dysentery (${countDysentery})`;
+      const counts = {};
+      rawData.linelist.forEach(x => {
+        const cat = x.diagnosisCategory || 'Other / Non-specific';
+        counts[cat] = (counts[cat] || 0) + 1;
+      });
+
+      const activeCats = orderedCategories.filter(c => (counts[c.value] || 0) > 0 || c.value !== 'Other / Non-specific');
+      activeCats.forEach(c => {
+        const itemDiv = document.createElement('label');
+        itemDiv.className = 'multiselect-item';
+        itemDiv.innerHTML = `
+          <input type="checkbox" value="${c.value}" onchange="onDiagnosisCheckChange()" checked />
+          <span>${c.label}</span>
+          <span class="multiselect-item-count">${counts[c.value] || 0}</span>
+        `;
+        container.appendChild(itemDiv);
+      });
+
+      currentFilters.diagnoses = activeCats.map(c => c.value);
+      updateDiagnosisButtonLabel();
     }
 
-    // Set Diagnosis Filter via Pills
-    function setDiagnosisFilter(diag, btn) {
-      document.querySelectorAll('#diagnosis-pills-container .pill-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      currentFilters.diagnosis = diag;
+    function onDiagnosisCheckChange() {
+      const checkedBoxes = Array.from(document.querySelectorAll('#diagnosis-checkbox-list input[type="checkbox"]:checked'));
+      currentFilters.diagnoses = checkedBoxes.map(cb => cb.value);
+      updateDiagnosisButtonLabel();
       applyFilters();
     }
 
-    // Legacy alias in case invoked elsewhere
-    function setQuickDiagnosis(diag, btn) {
-      setDiagnosisFilter(diag, btn);
+    function selectAllDiagnoses(select) {
+      document.querySelectorAll('#diagnosis-checkbox-list input[type="checkbox"]').forEach(cb => {
+        cb.checked = !!select;
+      });
+      onDiagnosisCheckChange();
+    }
+
+    function updateDiagnosisButtonLabel() {
+      const label = document.getElementById('diagnosis-multiselect-label');
+      if (!label) return;
+      const allCheckboxes = document.querySelectorAll('#diagnosis-checkbox-list input[type="checkbox"]');
+      const total = allCheckboxes.length;
+      const count = currentFilters.diagnoses.length;
+
+      if (count === 0) {
+        label.textContent = 'No Diagnoses Selected';
+      } else if (count === total) {
+        label.textContent = `All Diagnoses (${total} Selected)`;
+      } else if (count === 1) {
+        label.textContent = currentFilters.diagnoses[0];
+      } else {
+        label.textContent = `${count} Diagnoses Selected`;
+      }
     }
 
     // Outbreak Ticker Setup
@@ -2203,10 +2227,7 @@
       currentFilters.dateFrom = '';
       currentFilters.dateTo = '';
       // Reset diagnosis
-      currentFilters.diagnosis = 'ALL';
-      document.querySelectorAll('#diagnosis-pills-container .pill-btn').forEach(b => b.classList.remove('active'));
-      const firstPill = document.querySelector('#diagnosis-pills-container .pill-btn');
-      if (firstPill) firstPill.classList.add('active');
+      selectAllDiagnoses(true);
       currentFilters.search = '';
 
       updateDashboardData();
@@ -2218,6 +2239,9 @@
       const dFrom = currentFilters.dateFrom;
       const dTo = currentFilters.dateTo;
 
+      const totalDiagCheckboxes = document.querySelectorAll('#diagnosis-checkbox-list input[type="checkbox"]').length;
+      const hasDiagFilter = totalDiagCheckboxes > 0 && currentFilters.diagnoses.length < totalDiagCheckboxes;
+
       // Filter Linelist
       filteredLinelist = rawData.linelist.filter(item => {
         // Month multiselect
@@ -2227,8 +2251,8 @@
         // Date range filter
         if (dFrom && item.admissionDate && item.admissionDate < dFrom) return false;
         if (dTo && item.admissionDate && item.admissionDate > dTo) return false;
-        // Diagnosis filter
-        if (currentFilters.diagnosis !== 'ALL' && item.diagnosisCategory !== currentFilters.diagnosis) return false;
+        // Diagnosis multiselect
+        if (hasDiagFilter && !currentFilters.diagnoses.includes(item.diagnosisCategory)) return false;
         // Search filter
         if (currentFilters.search) {
           const q = currentFilters.search.toLowerCase();
@@ -2892,54 +2916,55 @@
       });
     }
 
-    // Outbreak Feed Cards
+    // Outbreak Feed Cards (GIS Field Map lists)
     function renderOutbreakFeed(outbreaks, events) {
       const feed = document.getElementById('overview-alert-feed');
-      feed.innerHTML = '';
+      if (feed) {
+        feed.innerHTML = '';
 
-      if (outbreaks.length === 0 && events.length === 0) {
-        feed.innerHTML = '<div style="color:var(--text-muted);font-size:0.8rem;text-align:center;padding:20px;">No alerts match selected filters.</div>';
-        return;
+        if (outbreaks.length === 0 && events.length === 0) {
+          feed.innerHTML = '<div style="color:var(--text-muted);font-size:0.8rem;text-align:center;padding:20px;">No alerts match selected filters.</div>';
+        } else {
+          outbreaks.forEach(o => {
+            const card = document.createElement('div');
+            card.className = 'alert-feed-card';
+            card.style.borderLeft = '3px solid #f43f5e';
+            card.onclick = () => locateOnMap(o.lat, o.lng, o.disease, o.area);
+            card.innerHTML = `
+              <div class="alert-card-top">
+                <span class="badge-pill badge-high">OUTBREAK: ${o.disease}</span>
+                <span style="font-size:0.72rem;color:var(--text-muted)">${o.month}</span>
+              </div>
+              <div class="alert-loc-title">${o.zone} (${o.zoneName})</div>
+              <div class="alert-desc">${o.area}</div>
+              <div class="alert-meta">
+                <span><i data-lucide="map-pin" style="width:12px;height:12px"></i> Lat: ${o.lat ? o.lat.toFixed(4) : 'N/A'}, Lng: ${o.lng ? o.lng.toFixed(4) : 'N/A'}</span>
+                ${o.mapUrl ? `<a href="${o.mapUrl}" target="_blank" style="color:var(--primary);text-decoration:none" onclick="event.stopPropagation()">Google Maps &nearr;</a>` : ''}
+              </div>
+            `;
+            feed.appendChild(card);
+          });
+
+          events.slice(0, 8).forEach(e => {
+            const card = document.createElement('div');
+            card.className = 'alert-feed-card';
+            card.style.borderLeft = '3px solid #f59e0b';
+            card.onclick = () => locateOnMap(e.lat, e.lng, e.disease, e.area);
+            card.innerHTML = `
+              <div class="alert-card-top">
+                <span class="badge-pill badge-med">EVENT: ${e.disease}</span>
+                <span style="font-size:0.72rem;color:var(--text-muted)">${e.month}</span>
+              </div>
+              <div class="alert-loc-title">${e.zone} (${e.zoneName})</div>
+              <div class="alert-desc">${e.area}</div>
+              <div class="alert-meta">
+                <span><i data-lucide="radio" style="width:12px;height:12px"></i> Field Cluster Alert</span>
+              </div>
+            `;
+            feed.appendChild(card);
+          });
+        }
       }
-
-      outbreaks.forEach(o => {
-        const card = document.createElement('div');
-        card.className = 'alert-feed-card';
-        card.style.borderLeft = '3px solid #f43f5e';
-        card.onclick = () => locateOnMap(o.lat, o.lng, o.disease, o.area);
-        card.innerHTML = `
-          <div class="alert-card-top">
-            <span class="badge-pill badge-high">OUTBREAK: ${o.disease}</span>
-            <span style="font-size:0.72rem;color:var(--text-muted)">${o.month}</span>
-          </div>
-          <div class="alert-loc-title">${o.zone} (${o.zoneName})</div>
-          <div class="alert-desc">${o.area}</div>
-          <div class="alert-meta">
-            <span><i data-lucide="map-pin" style="width:12px;height:12px"></i> Lat: ${o.lat ? o.lat.toFixed(4) : 'N/A'}, Lng: ${o.lng ? o.lng.toFixed(4) : 'N/A'}</span>
-            ${o.mapUrl ? `<a href="${o.mapUrl}" target="_blank" style="color:var(--primary);text-decoration:none" onclick="event.stopPropagation()">Google Maps &nearr;</a>` : ''}
-          </div>
-        `;
-        feed.appendChild(card);
-      });
-
-      events.slice(0, 8).forEach(e => {
-        const card = document.createElement('div');
-        card.className = 'alert-feed-card';
-        card.style.borderLeft = '3px solid #f59e0b';
-        card.onclick = () => locateOnMap(e.lat, e.lng, e.disease, e.area);
-        card.innerHTML = `
-          <div class="alert-card-top">
-            <span class="badge-pill badge-med">EVENT: ${e.disease}</span>
-            <span style="font-size:0.72rem;color:var(--text-muted)">${e.month}</span>
-          </div>
-          <div class="alert-loc-title">${e.zone} (${e.zoneName})</div>
-          <div class="alert-desc">${e.area}</div>
-          <div class="alert-meta">
-            <span><i data-lucide="radio" style="width:12px;height:12px"></i> Field Cluster Alert</span>
-          </div>
-        `;
-        feed.appendChild(card);
-      });
 
       // Populate GIS Tab lists as well
       const gisObList = document.getElementById('gis-outbreak-list');
