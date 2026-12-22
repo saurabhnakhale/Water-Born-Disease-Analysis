@@ -290,10 +290,67 @@
 
     .navbar-bottom-row {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       gap: 12px;
       width: 100%;
+    }
+
+    /* Left Vertical Sidebar + Main Content Wrapper */
+    .workspace-body {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .sidebar-nav {
+      width: 196px;
+      flex-shrink: 0;
+      padding: 12px 10px;
+      border-right: 1px solid var(--border-subtle);
+      background: rgba(10, 15, 29, 0.42);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-nav .nav-tabs {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      padding: 6px;
+      width: 100%;
+    }
+
+    .sidebar-nav .tab-btn {
+      justify-content: flex-start;
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+
+    body[data-theme="light"] .sidebar-nav {
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    @media (max-width: 1023px) {
+      .workspace-body {
+        flex-direction: column;
+      }
+      .sidebar-nav {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 8px 14px;
+      }
+      .sidebar-nav .nav-tabs {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .sidebar-nav .tab-btn {
+        width: auto;
+      }
     }
 
     .brand-icon {
@@ -1372,14 +1429,20 @@
         font-weight: 700;
       }
 
-      .nav-tabs {
+      .sidebar-nav {
+        width: 186px;
+        padding: 10px 8px;
+      }
+
+      .sidebar-nav .nav-tabs {
+        flex-direction: column;
         flex-wrap: nowrap;
         white-space: nowrap;
       }
 
-      .tab-btn {
-        padding: 5px 11px;
-        font-size: 0.76rem;
+      .sidebar-nav .tab-btn {
+        padding: 9px 11px;
+        font-size: 0.78rem;
         white-space: nowrap;
       }
 
@@ -1585,25 +1648,6 @@
       </div>
 
       <div class="navbar-bottom-row">
-        <!-- Navigation Tabs (Left) -->
-        <nav class="nav-tabs" role="tablist">
-          <button class="tab-btn active" data-tab="tab-overview" onclick="switchTab('tab-overview')">
-            <i data-lucide="layout-dashboard"></i> Overview
-          </button>
-          <button class="tab-btn" data-tab="tab-trends" onclick="switchTab('tab-trends')">
-            <i data-lucide="trending-up"></i> Clinical Trends
-          </button>
-          <button class="tab-btn" data-tab="tab-zones" onclick="switchTab('tab-zones')">
-            <i data-lucide="shield-alert"></i> Zonewise Risk
-          </button>
-          <button class="tab-btn" data-tab="tab-water" onclick="switchTab('tab-water')">
-            <i data-lucide="droplets"></i> Water Quality
-          </button>
-          <button class="tab-btn" data-tab="tab-gis" onclick="switchTab('tab-gis')">
-            <i data-lucide="map-pin"></i> GIS Field Map
-          </button>
-        </nav>
-
         <div class="navbar-actions">
           <div class="sync-live-pill" id="sync-live-status" title="Live Auto-Sync Active: Automatically monitors connected Google Sheet for updates every 30 seconds">
             <span class="sync-live-dot"></span>
@@ -1753,8 +1797,30 @@
       </div>
     </div>
 
-    <!-- Main Content Body -->
-    <main class="main-content">
+    <!-- Workspace Body: Left Vertical Sidebar + Main Content -->
+    <div class="workspace-body">
+      <aside class="sidebar-nav" aria-label="Dashboard Sections">
+        <nav class="nav-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="tab-overview" onclick="switchTab('tab-overview')">
+            <i data-lucide="layout-dashboard"></i> Overview
+          </button>
+          <button class="tab-btn" data-tab="tab-trends" onclick="switchTab('tab-trends')">
+            <i data-lucide="trending-up"></i> Clinical Trends
+          </button>
+          <button class="tab-btn" data-tab="tab-zones" onclick="switchTab('tab-zones')">
+            <i data-lucide="shield-alert"></i> Zonewise Risk
+          </button>
+          <button class="tab-btn" data-tab="tab-water" onclick="switchTab('tab-water')">
+            <i data-lucide="droplets"></i> Water Quality
+          </button>
+          <button class="tab-btn" data-tab="tab-gis" onclick="switchTab('tab-gis')">
+            <i data-lucide="map-pin"></i> GIS Field Map
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Main Content Body -->
+      <main class="main-content">
 
       <!-- Universal Top KPI Strip -->
       <section class="metrics-grid">
@@ -2163,7 +2229,8 @@
 
       </section>
 
-    </main>
+      </main>
+    </div>
   </div>
 
   <!-- Embedded Clean Data Bundle -->
