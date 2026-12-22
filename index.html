@@ -1143,6 +1143,228 @@
       .metrics-grid { grid-template-columns: 1fr 1fr; }
       #gis-map { height: 450px; }
     }
+
+    /* 16:9 Single-Screen Widescreen Frame Optimization (Desktop) */
+    @media (min-width: 1024px) and (min-height: 620px) {
+      .app-container {
+        height: 100vh;
+        max-width: 177.78vh;
+        width: 100%;
+        margin: 0 auto;
+        overflow: hidden;
+      }
+
+      .navbar {
+        padding: 8px 20px;
+        gap: 10px;
+      }
+
+      .brand-section {
+        gap: 10px;
+      }
+
+      .brand-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        padding: 2px;
+      }
+
+      .brand-title h1 {
+        font-size: 1.06rem;
+      }
+
+      .brand-title p {
+        font-size: 0.72rem;
+      }
+
+      .tab-btn {
+        padding: 6px 11px;
+        font-size: 0.76rem;
+      }
+
+      .btn-action {
+        padding: 5px 10px;
+        font-size: 0.74rem;
+      }
+
+      .sync-live-pill {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+      }
+
+      .filter-bar {
+        padding: 6px 20px;
+        gap: 6px;
+      }
+
+      .filter-row {
+        gap: 10px;
+      }
+
+      .main-content {
+        flex: 1;
+        min-height: 0;
+        padding: 10px 20px 12px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        max-width: none;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 10px;
+        flex-shrink: 0;
+      }
+
+      .metric-card {
+        padding: 8px 12px;
+        border-radius: 10px;
+      }
+
+      .metric-header {
+        margin-bottom: 4px;
+      }
+
+      .metric-title {
+        font-size: 0.65rem;
+        letter-spacing: 0.04em;
+      }
+
+      .metric-icon-wrap {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+      }
+
+      .metric-icon-wrap svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      .metric-value {
+        font-size: 1.25rem;
+        margin-bottom: 2px;
+      }
+
+      .metric-subtitle {
+        font-size: 0.66rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .metric-tag {
+        font-size: 0.64rem;
+        padding: 1px 5px;
+      }
+
+      .tab-panel.active {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow: hidden;
+      }
+
+      .tab-panel .grid-2,
+      .tab-panel .grid-3 {
+        gap: 12px;
+        margin-bottom: 0 !important;
+        min-height: 0;
+      }
+
+      #tab-overview > .grid-3 {
+        flex: 1.15;
+      }
+
+      #tab-overview > .card {
+        flex: 1;
+        min-height: 0;
+      }
+
+      #tab-trends > .grid-2 {
+        flex: 1;
+        min-height: 0;
+      }
+
+      #tab-zones > .grid-2 {
+        flex: 0.95;
+        min-height: 0;
+      }
+
+      #tab-zones > .card {
+        flex: 1.15;
+        min-height: 0;
+      }
+
+      #tab-water > .grid-2 {
+        flex: 1;
+        min-height: 0;
+      }
+
+      #tab-gis > .card {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .tab-panel .card {
+        min-height: 0;
+      }
+
+      .tab-panel .card-header {
+        padding: 8px 14px;
+        flex-shrink: 0;
+      }
+
+      .tab-panel .card-title {
+        font-size: 0.86rem;
+      }
+
+      .tab-panel .card-desc {
+        font-size: 0.69rem;
+      }
+
+      .tab-panel .card-body {
+        padding: 8px 12px;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .tab-panel .chart-container,
+      .tab-panel .chart-container.tall {
+        flex: 1;
+        min-height: 0;
+        height: 100% !important;
+      }
+
+      .tab-panel .data-table-wrap {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+      }
+
+      #tab-zones table.data-table th {
+        padding: 6px 10px;
+        font-size: 0.65rem;
+      }
+
+      #tab-zones table.data-table td {
+        padding: 5px 10px;
+        font-size: 0.72rem;
+      }
+
+      #gis-map {
+        flex: 1;
+        min-height: 0;
+        height: 100% !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1595,7 +1817,7 @@
               </div>
             </div>
             <div class="card-body">
-              <div class="chart-container" style="height:440px">
+              <div class="chart-container tall">
                 <canvas id="chart-water-monthly"></canvas>
               </div>
             </div>
@@ -1618,7 +1840,7 @@
               </div>
             </div>
             <div class="card-body">
-              <div class="chart-container" style="height:440px">
+              <div class="chart-container tall">
                 <canvas id="chart-water-zone-rate"></canvas>
               </div>
             </div>
@@ -2147,6 +2369,12 @@
             hasAutoFitMap = true;
           }
         }, 200);
+      } else {
+        requestAnimationFrame(() => {
+          Object.values(charts).forEach(c => {
+            if (c && typeof c.resize === 'function') c.resize();
+          });
+        });
       }
 
       lucide.createIcons();
