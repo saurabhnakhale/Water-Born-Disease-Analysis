@@ -1571,7 +1571,7 @@
               </div>
             </div>
             <div class="card-body">
-              <div class="chart-container tall">
+              <div class="chart-container" style="height:440px">
                 <canvas id="chart-water-monthly"></canvas>
               </div>
             </div>
@@ -1587,44 +1587,16 @@
                 </div>
                 <div class="card-desc">Percentage of municipal water samples failing potable drinking standards</div>
               </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                <span class="badge-pill badge-high">&gt;20% High</span>
+                <span class="badge-pill badge-med">10–20% Mod</span>
+                <span class="badge-pill badge-low">&lt;10% Low</span>
+              </div>
             </div>
             <div class="card-body">
-              <div class="chart-container tall">
+              <div class="chart-container" style="height:440px">
                 <canvas id="chart-water-zone-rate"></canvas>
               </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <div class="card-title">
-                <i data-lucide="table" style="color:var(--accent-blue)"></i>
-                Monthly Water Testing Log by Administrative Zone
-              </div>
-              <div class="card-desc">Detailed laboratory testing outcomes across reporting periods</div>
-            </div>
-          </div>
-          <div class="card-body" style="padding:0">
-            <div class="data-table-wrap" style="max-height: 380px;">
-              <table class="data-table" id="table-water-log">
-                <thead>
-                  <tr>
-                    <th>Month</th>
-                    <th>Zone</th>
-                    <th>Zone Name</th>
-                    <th>Samples Sent</th>
-                    <th>Potable Samples</th>
-                    <th>Non-Potable Samples</th>
-                    <th>Contamination Rate</th>
-                    <th>Safety Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <!-- Populated dynamically -->
-                </tbody>
-              </table>
             </div>
           </div>
         </div>
@@ -2844,30 +2816,57 @@
         .map(z => ({
           zone: z,
           zoneName: ZONE_NAMES[z] || z,
-          rate: Math.round((wsByZone[z].notPotable / wsByZone[z].sent) * 100),
+          rate: parseFloat(((wsByZone[z].notPotable / wsByZone[z].sent) * 100).toFixed(1)),
           sent: wsByZone[z].sent,
           notPotable: wsByZone[z].notPotable
         }))
         .sort((a,b) => b.rate - a.rate);
 
+      const maxRate = zoneRates.length ? Math.max(...zoneRates.map(z => z.rate)) : 25;
+      const xAxisMax = Math.min(100, Math.max(20, Math.ceil((maxRate + 6) / 5) * 5));
+
       const ctxRate = document.getElementById('chart-water-zone-rate').getContext('2d');
       if (charts.waterZoneRate) charts.waterZoneRate.destroy();
+
+      const barValueLabelPlugin = {
+        id: 'waterBarValueLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const meta = chart.getDatasetMeta(0);
+          if (!meta || !meta.data) return;
+          ctx.save();
+          ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          meta.data.forEach((bar, i) => {
+            const item = zoneRates[i];
+            if (!item) return;
+            const label = `${item.rate}% (${item.notPotable}/${item.sent})`;
+            ctx.fillText(label, bar.x + 8, bar.y);
+          });
+          ctx.restore();
+        }
+      };
 
       charts.waterZoneRate = new Chart(ctxRate, {
         type: 'bar',
         data: {
-          labels: zoneRates.map(z => `${z.zone} (${z.zoneName})`),
+          labels: zoneRates.map(z => `${z.zone} • ${z.zoneName}`),
           datasets: [{
             label: 'Failure Rate (%)',
             data: zoneRates.map(z => z.rate),
-            backgroundColor: zoneRates.map(z => z.rate > 20 ? '#f43f5e' : (z.rate > 10 ? '#f59e0b' : '#10b981')),
-            borderRadius: 6
+            backgroundColor: zoneRates.map(z => z.rate > 20 ? '#f43f5e' : (z.rate >= 10 ? '#f59e0b' : '#10b981')),
+            borderRadius: 6,
+            barPercentage: 0.68,
+            categoryPercentage: 0.85
           }]
         },
         options: {
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { right: 86, top: 4, bottom: 4 } },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -2877,31 +2876,19 @@
             }
           },
           scales: {
-            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => v + '%' }, min: 0, max: 100, stepSize: 20 },
-            y: { grid: { display: false }, ticks: { color: '#cbd5e1' } }
+            x: {
+              grid: { color: 'rgba(255,255,255,0.05)' },
+              ticks: { color: '#94a3b8', callback: v => v + '%' },
+              min: 0,
+              max: xAxisMax
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: '#e2e8f0', font: { size: 11.5, weight: '500' } }
+            }
           }
-        }
-      });
-
-      // Populate Detailed Water Log Table
-      const logBody = document.querySelector('#table-water-log tbody');
-      logBody.innerHTML = '';
-      rawData.waterSampleZonewise.forEach(w => {
-        const tr = document.createElement('tr');
-        const statusBadge = w.notPotable > 0 
-          ? `<span class="badge-pill badge-high">${w.notPotable} Failed</span>` 
-          : `<span class="badge-pill badge-low">100% Potable</span>`;
-        tr.innerHTML = `
-          <td><strong>${w.month}</strong></td>
-          <td>${w.zone}</td>
-          <td>${w.zoneName || ZONE_NAMES[w.zone] || '-'}</td>
-          <td>${w.sent}</td>
-          <td style="color:#34d399">${w.potable}</td>
-          <td style="color:${w.notPotable > 0 ? '#fb7185' : '#94a3b8'}">${w.notPotable}</td>
-          <td>${w.contaminationRate}%</td>
-          <td>${statusBadge}</td>
-        `;
-        logBody.appendChild(tr);
+        },
+        plugins: [barValueLabelPlugin]
       });
     }
 
