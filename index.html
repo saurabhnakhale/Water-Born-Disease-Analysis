@@ -1484,42 +1484,7 @@
 
       <!-- TAB 3: ZONEWISE RISK ANALYSIS -->
       <section id="tab-zones" class="tab-panel">
-        <div class="card" style="margin-bottom:24px">
-          <div class="card-header">
-            <div class="card-title-group">
-              <div class="card-title">
-                <i data-lucide="shield-alert" style="color:var(--danger)"></i>
-                NMC Comprehensive Zone Vulnerability Matrix
-              </div>
-              <div class="card-desc">Composite index cross-tabulating Clinical Cases, Non-Potable Water Samples, Geocoded High-Risk Areas, and Outbreak Declarations</div>
-            </div>
-          </div>
-          <div class="card-body" style="padding:0">
-            <div class="data-table-wrap">
-              <table class="data-table" id="table-zone-matrix">
-                <thead>
-                  <tr>
-                    <th>Zone Identifier</th>
-                    <th>Zone Name</th>
-                    <th>Clinical Cases</th>
-                    <th>% City Caseload</th>
-                    <th>Water Samples Tested</th>
-                    <th>Non-Potable Count</th>
-                    <th>Contamination Rate</th>
-                    <th>High Risk Areas</th>
-                    <th>Outbreaks</th>
-                    <th>Risk Composite</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <!-- Populated dynamically -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-2">
+        <div class="grid-2" style="margin-bottom:24px">
           <div class="card">
             <div class="card-header">
               <div class="card-title-group">
@@ -1551,6 +1516,41 @@
               <div class="chart-container">
                 <canvas id="chart-zone-diagnosis-stacked"></canvas>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-title">
+                <i data-lucide="shield-alert" style="color:var(--danger)"></i>
+                NMC Comprehensive Zone Vulnerability Matrix
+              </div>
+              <div class="card-desc">Composite index cross-tabulating Clinical Cases, Non-Potable Water Samples, Geocoded High-Risk Areas, and Outbreak Declarations</div>
+            </div>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div class="data-table-wrap">
+              <table class="data-table" id="table-zone-matrix">
+                <thead>
+                  <tr>
+                    <th>Zone Identifier</th>
+                    <th>Zone Name</th>
+                    <th>Clinical Cases</th>
+                    <th>% City Caseload</th>
+                    <th>Water Samples Tested</th>
+                    <th>Non-Potable Count</th>
+                    <th>Contamination Rate</th>
+                    <th>High Risk Areas</th>
+                    <th>Outbreaks</th>
+                    <th>Risk Composite</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
