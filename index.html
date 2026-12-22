@@ -4283,10 +4283,10 @@
       }
     }
 
-    // ==================== REPORT GENERATION (PDF, WORD, EXCEL) ====================
+    // ==================== REPORT GENERATION (ONE-PAGE NOTE: PDF, WORD, EXCEL) ====================
     function buildReportPayload() {
-      const title = (document.getElementById('report-title-input')?.value || 'NMC Water-Borne Disease & ADD Surveillance Report').trim();
-      const author = (document.getElementById('report-author-input')?.value || 'Nagpur Municipal Corporation — Health Department').trim();
+      const title = (document.getElementById('report-title-input')?.value || 'Water-Borne Disease & ADD Surveillance — One-Page Note').trim();
+      const author = (document.getElementById('report-author-input')?.value || 'Nagpur Municipal Corporation Health Dept.').trim();
       const generatedAt = new Date().toLocaleString();
 
       const hasMonthFilter = currentFilters.months && currentFilters.months.length > 0;
@@ -4490,228 +4490,186 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
       const pageW = doc.internal.pageSize.getWidth();
-      let y = 40;
+      const pageH = doc.internal.pageSize.getHeight();
+      const marginX = 24;
 
+      // Compact Header Banner
       doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, pageW, 84, 'F');
+      doc.rect(0, 0, pageW, 54, 'F');
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(15);
+      doc.setFontSize(13);
       doc.setFont(undefined, 'bold');
-      doc.text(rep.title, 32, 34, { maxWidth: pageW - 64 });
-      doc.setFontSize(9);
+      doc.text(rep.title, marginX, 22, { maxWidth: pageW - marginX * 2 });
+      doc.setFontSize(8);
       doc.setFont(undefined, 'normal');
+      doc.setTextColor(203, 213, 225);
+      doc.text(`${rep.author}  |  Generated: ${rep.generatedAt}`, marginX, 35);
       doc.setTextColor(148, 163, 184);
-      doc.text(`${rep.author}  |  Generated: ${rep.generatedAt}`, 32, 54);
-      doc.text(`Filters — Months: ${rep.scope.monthScope} | Zones: ${rep.scope.zoneScope} | Diagnosis: ${rep.scope.diagScope}`, 32, 70, { maxWidth: pageW - 64 });
-      y = 104;
+      doc.setFontSize(7.2);
+      doc.text(`Scope — Months: ${rep.scope.monthScope} | Zones: ${rep.scope.zoneScope} | Diagnosis: ${rep.scope.diagScope}`, marginX, 47, { maxWidth: pageW - marginX * 2 });
 
-      if (rep.sections.kpis) {
+      let y = 64;
+
+      // 1. Executive KPIs
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'bold');
+      doc.text('1. Executive Surveillance Summary', marginX, y);
+      y += 4;
+      doc.autoTable({
+        startY: y,
+        head: [['Total Cases', 'Outbreaks', 'Disease Events', 'Water Fail Rate', 'Water Samples', 'High-Risk Areas']],
+        body: [[rep.kpis.totalCases, rep.kpis.outbreaks, rep.kpis.events, rep.kpis.waterRate, rep.kpis.waterSamples, rep.kpis.hraCount]],
+        theme: 'grid',
+        headStyles: { fillColor: [6, 182, 212], textColor: 255, fontSize: 7.5, cellPadding: 3 },
+        bodyStyles: { fontSize: 8, fontStyle: 'bold', cellPadding: 3 },
+        margin: { left: marginX, right: marginX }
+      });
+      y = doc.lastAutoTable.finalY + 10;
+
+      // 2. Zonewise Vulnerability Matrix
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'bold');
+      doc.text('2. Zonewise Vulnerability Matrix', marginX, y);
+      y += 4;
+      doc.autoTable({
+        startY: y,
+        head: [['Zone', 'Zone Name', 'Cases', 'Share', 'Sent', 'Fail', 'Rate', 'HRA', 'OB', 'Risk Level']],
+        body: rep.zoneRows.map(r => [r.zone, r.zoneName, r.cases, r.casePct, r.sent, r.notPotable, r.rate, r.hra, r.outbreaks, r.risk]),
+        theme: 'striped',
+        headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 7, cellPadding: 2.2 },
+        bodyStyles: { fontSize: 6.8, cellPadding: 2.1 },
+        margin: { left: marginX, right: marginX }
+      });
+      y = doc.lastAutoTable.finalY + 10;
+
+      // 3 & 4. Side-by-Side: Diagnosis Distribution (Left) + Confirmed Outbreaks (Right)
+      const splitStartY = y;
+      const midGap = 10;
+      const halfW = (pageW - marginX * 2 - midGap) / 2;
+      const rightStartX = marginX + halfW + midGap;
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(8.5);
+      doc.setFont(undefined, 'bold');
+      doc.text('3. Diagnosis Distribution', marginX, splitStartY);
+      doc.text('4. Confirmed Outbreaks', rightStartX, splitStartY);
+
+      doc.autoTable({
+        startY: splitStartY + 4,
+        head: [['Diagnosis Category', 'Cases', 'Share']],
+        body: rep.diagRows.map(d => [d.diagnosis, d.cases, d.share]),
+        theme: 'striped',
+        headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 6.8, cellPadding: 2 },
+        bodyStyles: { fontSize: 6.6, cellPadding: 1.9 },
+        margin: { left: marginX, right: pageW - (marginX + halfW) }
+      });
+      const leftEndY = doc.lastAutoTable.finalY;
+
+      doc.autoTable({
+        startY: splitStartY + 4,
+        head: [['Month', 'Zone', 'Disease', 'Area']],
+        body: rep.outbreaks.length
+          ? rep.outbreaks.slice(0, 6).map(o => [o.month, o.zone, o.disease, o.area])
+          : [['-', '-', 'No outbreaks in filter', '-']],
+        theme: 'striped',
+        headStyles: { fillColor: [190, 18, 60], textColor: 255, fontSize: 6.8, cellPadding: 2 },
+        bodyStyles: { fontSize: 6.3, cellPadding: 1.9 },
+        margin: { left: rightStartX, right: marginX }
+      });
+      const rightEndY = doc.lastAutoTable.finalY;
+
+      y = Math.max(leftEndY, rightEndY) + 10;
+
+      // 5. Key Visual fitted into remaining single-page height
+      const remainingH = pageH - 22 - y;
+      const img = captureChartImage('chart-overview-correlation');
+      if (img && remainingH >= 90) {
         doc.setTextColor(15, 23, 42);
-        doc.setFontSize(11);
+        doc.setFontSize(8.5);
         doc.setFont(undefined, 'bold');
-        doc.text('1. Executive Surveillance Summary', 32, y);
-        y += 8;
-        doc.autoTable({
-          startY: y,
-          head: [['Total Cases', 'Outbreaks', 'Disease Events', 'Water Fail Rate', 'Water Samples', 'High-Risk Areas']],
-          body: [[rep.kpis.totalCases, rep.kpis.outbreaks, rep.kpis.events, rep.kpis.waterRate, rep.kpis.waterSamples, rep.kpis.hraCount]],
-          theme: 'grid',
-          headStyles: { fillColor: [6, 182, 212], textColor: 255, fontSize: 8.5 },
-          bodyStyles: { fontSize: 9, fontStyle: 'bold' },
-          margin: { left: 32, right: 32 }
-        });
-        y = doc.lastAutoTable.finalY + 18;
+        doc.text('5. Epidemiological Curve vs Water Contamination Rate', marginX, y);
+        y += 4;
+        const maxImgW = pageW - marginX * 2;
+        const maxImgH = pageH - 20 - y;
+        const imgH = Math.min(maxImgH, (img.height / img.width) * maxImgW);
+        doc.addImage(img.dataUrl, 'PNG', marginX, y, maxImgW, imgH);
       }
 
-      if (rep.sections.zones) {
-        doc.setTextColor(15, 23, 42);
-        doc.setFontSize(11);
-        doc.setFont(undefined, 'bold');
-        doc.text('2. Zonewise Vulnerability Matrix', 32, y);
-        y += 8;
-        doc.autoTable({
-          startY: y,
-          head: [['Zone', 'Zone Name', 'Cases', 'Share', 'Sent', 'Fail', 'Rate', 'HRA', 'OB', 'Risk Level']],
-          body: rep.zoneRows.map(r => [r.zone, r.zoneName, r.cases, r.casePct, r.sent, r.notPotable, r.rate, r.hra, r.outbreaks, r.risk]),
-          theme: 'striped',
-          headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 8 },
-          bodyStyles: { fontSize: 8 },
-          margin: { left: 32, right: 32 }
-        });
-        y = doc.lastAutoTable.finalY + 18;
-      }
-
-      if (rep.sections.monthly) {
-        if (y > 680) { doc.addPage(); y = 40; }
-        doc.setTextColor(15, 23, 42);
-        doc.setFontSize(11);
-        doc.setFont(undefined, 'bold');
-        doc.text('3. Monthly Cases & Water Sample Quality', 32, y);
-        y += 8;
-        doc.autoTable({
-          startY: y,
-          head: [['Month', 'Clinical Cases', 'Samples Sent', 'Potable', 'Non-Potable', 'Fail Rate']],
-          body: rep.monthlyRows.map(m => [m.month, m.cases, m.sent, m.potable, m.notPotable, m.rate]),
-          theme: 'striped',
-          headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 8 },
-          bodyStyles: { fontSize: 8 },
-          margin: { left: 32, right: 32 }
-        });
-        y = doc.lastAutoTable.finalY + 18;
-      }
-
-      if (rep.sections.diag) {
-        if (y > 680) { doc.addPage(); y = 40; }
-        doc.setTextColor(15, 23, 42);
-        doc.setFontSize(11);
-        doc.setFont(undefined, 'bold');
-        doc.text('4. Diagnosis Distribution', 32, y);
-        y += 8;
-        doc.autoTable({
-          startY: y,
-          head: [['Diagnosis Category', 'Cases', 'Share (%)']],
-          body: rep.diagRows.map(d => [d.diagnosis, d.cases, d.share]),
-          theme: 'striped',
-          headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 8 },
-          bodyStyles: { fontSize: 8 },
-          margin: { left: 32, right: 32 }
-        });
-        y = doc.lastAutoTable.finalY + 18;
-      }
-
-      if (rep.sections.outbreaks) {
-        if (y > 680) { doc.addPage(); y = 40; }
-        doc.setTextColor(15, 23, 42);
-        doc.setFontSize(11);
-        doc.setFont(undefined, 'bold');
-        doc.text('5. Confirmed Outbreaks & Disease Events', 32, y);
-        y += 8;
-        const combined = [
-          ...rep.outbreaks.map(o => ['Outbreak', o.month, `${o.zone} (${o.zoneName})`, o.disease, o.area]),
-          ...rep.events.map(e => ['Event', e.month, `${e.zone} (${e.zoneName})`, e.disease, e.area])
-        ];
-        doc.autoTable({
-          startY: y,
-          head: [['Type', 'Month', 'Zone', 'Disease', 'Area / Locality']],
-          body: combined.length ? combined : [['-', '-', '-', '-', 'No records in active filter']],
-          theme: 'striped',
-          headStyles: { fillColor: [190, 18, 60], textColor: 255, fontSize: 8 },
-          bodyStyles: { fontSize: 7.5 },
-          margin: { left: 32, right: 32 }
-        });
-        y = doc.lastAutoTable.finalY + 18;
-      }
-
-      if (rep.sections.charts) {
-        const chartIds = [
-          { id: 'chart-overview-correlation', title: 'Epidemiological Curve vs Water Contamination' },
-          { id: 'chart-overview-zones', title: 'Case Burden by Administrative Zone' },
-          { id: 'chart-water-zone-rate', title: 'Zone Non-Potability Leaderboard (%)' }
-        ];
-        for (const ch of chartIds) {
-          const img = captureChartImage(ch.id);
-          if (!img) continue;
-          const imgW = pageW - 64;
-          const imgH = Math.min(230, (img.height / img.width) * imgW);
-          if (y + imgH + 30 > 800) { doc.addPage(); y = 40; }
-          doc.setTextColor(15, 23, 42);
-          doc.setFontSize(10);
-          doc.setFont(undefined, 'bold');
-          doc.text(ch.title, 32, y);
-          y += 8;
-          doc.addImage(img.dataUrl, 'PNG', 32, y, imgW, imgH);
-          y += imgH + 16;
-        }
-      }
-
-      const fileName = `NMC_Surveillance_Report_${new Date().toISOString().slice(0, 10)}.pdf`;
+      const fileName = `NMC_One_Page_Note_${new Date().toISOString().slice(0, 10)}.pdf`;
       doc.save(fileName);
-      setReportStatus(`PDF report downloaded: ${fileName}`);
+      setReportStatus(`One-page PDF note downloaded: ${fileName}`);
     }
 
     function generateWordReport() {
       const rep = buildReportPayload();
       const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const img = captureChartImage('chart-overview-correlation');
 
-      let html = `
+      const html = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
         <head><meta charset="utf-8"><title>${esc(rep.title)}</title>
         <style>
-          body { font-family: Calibri, Arial, sans-serif; color: #0f172a; margin: 24px; }
-          h1 { color: #0f172a; font-size: 20pt; margin-bottom: 4px; }
-          .meta { color: #475569; font-size: 9.5pt; margin-bottom: 16px; border-bottom: 2px solid #06b6d4; padding-bottom: 8px; }
-          h2 { color: #0284c7; font-size: 13pt; margin-top: 18px; margin-bottom: 6px; }
-          table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 9.5pt; }
-          th { background: #1e293b; color: #ffffff; padding: 6px 8px; border: 1px solid #cbd5e1; text-align: left; }
-          td { padding: 5px 8px; border: 1px solid #cbd5e1; }
+          @page { size: A4 portrait; margin: 9mm 10mm; }
+          body { font-family: Calibri, Arial, sans-serif; color: #0f172a; margin: 0; font-size: 8pt; line-height: 1.25; }
+          .hdr { background: #0f172a; color: #ffffff; padding: 8px 12px; border-bottom: 2px solid #06b6d4; margin-bottom: 7px; }
+          .hdr h1 { font-family: 'Times New Roman', serif; font-size: 13.5pt; margin: 0 0 2px; color: #ffffff; }
+          .hdr .meta { color: #cbd5e1; font-size: 7.5pt; }
+          h2 { color: #0284c7; font-size: 9pt; margin: 6px 0 3px; text-transform: uppercase; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 7.3pt; }
+          th { background: #1e293b; color: #ffffff; padding: 3px 5px; border: 1px solid #cbd5e1; text-align: left; }
+          td { padding: 2.5px 5px; border: 1px solid #cbd5e1; }
           tr:nth-child(even) td { background: #f8fafc; }
-          .chart-img { width: 100%; max-width: 660px; margin: 8px 0 16px; border: 1px solid #cbd5e1; }
+          .split-wrap { width: 100%; border: none; margin-bottom: 4px; }
+          .split-wrap td.col { width: 50%; vertical-align: top; border: none; padding: 0; }
+          .split-wrap td.col-left { padding-right: 6px; }
+          .split-wrap td.col-right { padding-left: 6px; }
+          .chart-img { width: 100%; max-height: 155px; object-fit: contain; border: 1px solid #cbd5e1; margin-top: 2px; }
         </style></head><body>
-        <h1>${esc(rep.title)}</h1>
-        <div class="meta">
-          <strong>${esc(rep.author)}</strong> | Generated: ${esc(rep.generatedAt)}<br/>
-          <strong>Scope:</strong> Months: ${esc(rep.scope.monthScope)} | Zones: ${esc(rep.scope.zoneScope)} | Diagnosis: ${esc(rep.scope.diagScope)}
-        </div>`;
+        <div class="hdr">
+          <h1>${esc(rep.title)}</h1>
+          <div class="meta"><strong>${esc(rep.author)}</strong> | Generated: ${esc(rep.generatedAt)} | Scope: ${esc(rep.scope.monthScope)} &bull; ${esc(rep.scope.zoneScope)} &bull; ${esc(rep.scope.diagScope)}</div>
+        </div>
 
-      if (rep.sections.kpis) {
-        html += `<h2>1. Executive Surveillance Summary</h2>
+        <h2>1. Executive Surveillance Summary</h2>
         <table><tr><th>Total Cases</th><th>Outbreaks</th><th>Disease Events</th><th>Water Fail Rate</th><th>Water Samples</th><th>High-Risk Areas</th></tr>
-        <tr><td><strong>${rep.kpis.totalCases}</strong></td><td><strong>${rep.kpis.outbreaks}</strong></td><td><strong>${rep.kpis.events}</strong></td><td><strong>${esc(rep.kpis.waterRate)}</strong></td><td>${esc(rep.kpis.waterSamples)}</td><td>${rep.kpis.hraCount}</td></tr></table>`;
-      }
+        <tr><td><strong>${rep.kpis.totalCases}</strong></td><td><strong>${rep.kpis.outbreaks}</strong></td><td><strong>${rep.kpis.events}</strong></td><td><strong>${esc(rep.kpis.waterRate)}</strong></td><td>${esc(rep.kpis.waterSamples)}</td><td>${rep.kpis.hraCount}</td></tr></table>
 
-      if (rep.sections.zones) {
-        html += `<h2>2. Zonewise Vulnerability Matrix</h2>
-        <table><tr><th>Zone</th><th>Zone Name</th><th>Cases</th><th>Share</th><th>Sent</th><th>Non-Potable</th><th>Fail Rate</th><th>HRA</th><th>Outbreaks</th><th>Risk</th></tr>
+        <h2>2. Zonewise Vulnerability Matrix</h2>
+        <table><tr><th>Zone</th><th>Zone Name</th><th>Cases</th><th>Share</th><th>Sent</th><th>Fail</th><th>Rate</th><th>HRA</th><th>OB</th><th>Risk</th></tr>
         ${rep.zoneRows.map(r => `<tr><td>${esc(r.zone)}</td><td>${esc(r.zoneName)}</td><td>${r.cases}</td><td>${esc(r.casePct)}</td><td>${r.sent}</td><td>${r.notPotable}</td><td>${esc(r.rate)}</td><td>${r.hra}</td><td>${r.outbreaks}</td><td>${esc(r.risk)}</td></tr>`).join('')}
-        </table>`;
-      }
+        </table>
 
-      if (rep.sections.monthly) {
-        html += `<h2>3. Monthly Cases &amp; Water Sample Quality</h2>
-        <table><tr><th>Month</th><th>Clinical Cases</th><th>Samples Sent</th><th>Potable</th><th>Non-Potable</th><th>Fail Rate</th></tr>
-        ${rep.monthlyRows.map(m => `<tr><td>${esc(m.month)}</td><td>${m.cases}</td><td>${m.sent}</td><td>${m.potable}</td><td>${m.notPotable}</td><td>${esc(m.rate)}</td></tr>`).join('')}
-        </table>`;
-      }
+        <table class="split-wrap"><tr>
+          <td class="col col-left">
+            <h2>3. Diagnosis Distribution</h2>
+            <table><tr><th>Diagnosis</th><th>Cases</th><th>Share</th></tr>
+            ${rep.diagRows.map(d => `<tr><td>${esc(d.diagnosis)}</td><td>${d.cases}</td><td>${esc(d.share)}</td></tr>`).join('')}
+            </table>
+          </td>
+          <td class="col col-right">
+            <h2>4. Confirmed Outbreaks</h2>
+            <table><tr><th>Month</th><th>Zone</th><th>Disease</th><th>Area</th></tr>
+            ${(rep.outbreaks.length ? rep.outbreaks.slice(0, 6).map(o => `<tr><td>${esc(o.month)}</td><td>${esc(o.zone)}</td><td>${esc(o.disease)}</td><td>${esc(o.area)}</td></tr>`).join('') : '<tr><td colspan="4">No outbreaks in filter</td></tr>')}
+            </table>
+          </td>
+        </tr></table>
 
-      if (rep.sections.diag) {
-        html += `<h2>4. Diagnosis Distribution</h2>
-        <table><tr><th>Diagnosis Category</th><th>Cases</th><th>Share (%)</th></tr>
-        ${rep.diagRows.map(d => `<tr><td>${esc(d.diagnosis)}</td><td>${d.cases}</td><td>${esc(d.share)}</td></tr>`).join('')}
-        </table>`;
-      }
+        ${img ? `<h2>5. Epidemiological Curve vs Water Contamination</h2><img class="chart-img" src="${img.dataUrl}" />` : ''}
+        </body></html>`;
 
-      if (rep.sections.outbreaks) {
-        html += `<h2>5. Confirmed Outbreaks &amp; Disease Events</h2>
-        <table><tr><th>Type</th><th>Month</th><th>Zone</th><th>Disease</th><th>Area / Locality</th></tr>
-        ${[...rep.outbreaks.map(o => `<tr><td>Outbreak</td><td>${esc(o.month)}</td><td>${esc(o.zone)} (${esc(o.zoneName)})</td><td>${esc(o.disease)}</td><td>${esc(o.area)}</td></tr>`),
-           ...rep.events.map(e => `<tr><td>Event</td><td>${esc(e.month)}</td><td>${esc(e.zone)} (${esc(e.zoneName)})</td><td>${esc(e.disease)}</td><td>${esc(e.area)}</td></tr>`)].join('')}
-        </table>`;
-      }
-
-      if (rep.sections.charts) {
-        html += `<h2>6. Surveillance Charts</h2>`;
-        [
-          { id: 'chart-overview-correlation', title: 'Epidemiological Curve vs Water Contamination' },
-          { id: 'chart-overview-zones', title: 'Case Burden by Administrative Zone' },
-          { id: 'chart-water-zone-rate', title: 'Zone Non-Potability Leaderboard (%)' }
-        ].forEach(ch => {
-          const img = captureChartImage(ch.id);
-          if (img) html += `<p><strong>${esc(ch.title)}</strong></p><img class="chart-img" src="${img.dataUrl}" />`;
-        });
-      }
-
-      html += `</body></html>`;
       const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const fileName = `NMC_Surveillance_Report_${new Date().toISOString().slice(0, 10)}.doc`;
+      const fileName = `NMC_One_Page_Note_${new Date().toISOString().slice(0, 10)}.doc`;
       a.href = url;
       a.download = fileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      setReportStatus(`Word report downloaded: ${fileName}`);
+      setReportStatus(`One-page Word note downloaded: ${fileName}`);
     }
 
     function generateExcelReport() {
@@ -4722,80 +4680,36 @@
       const rep = buildReportPayload();
       const wb = XLSX.utils.book_new();
 
-      if (rep.sections.kpis) {
-        const wsSummary = XLSX.utils.aoa_to_sheet([
-          ['Report Title', rep.title],
-          ['Prepared By', rep.author],
-          ['Generated At', rep.generatedAt],
-          ['Months Filter', rep.scope.monthScope],
-          ['Zones Filter', rep.scope.zoneScope],
-          ['Diagnosis Filter', rep.scope.diagScope],
-          [],
-          ['Metric', 'Value'],
-          ['Total Clinical Cases', rep.kpis.totalCases],
-          ['Confirmed Outbreaks', rep.kpis.outbreaks],
-          ['Field Disease Events', rep.kpis.events],
-          ['Water Contamination Rate', rep.kpis.waterRate],
-          ['Water Samples Summary', rep.kpis.waterSamples],
-          ['High-Risk Areas (HRA)', rep.kpis.hraCount]
-        ]);
-        XLSX.utils.book_append_sheet(wb, wsSummary, 'Executive Summary');
-      }
+      const rows = [
+        [rep.title],
+        [rep.author, '', 'Generated:', rep.generatedAt],
+        ['Scope:', `${rep.scope.monthScope} | ${rep.scope.zoneScope} | ${rep.scope.diagScope}`],
+        [],
+        ['1. EXECUTIVE SURVEILLANCE SUMMARY'],
+        ['Total Clinical Cases', 'Confirmed Outbreaks', 'Field Disease Events', 'Water Contamination Rate', 'Water Samples', 'High-Risk Areas'],
+        [rep.kpis.totalCases, rep.kpis.outbreaks, rep.kpis.events, rep.kpis.waterRate, rep.kpis.waterSamples, rep.kpis.hraCount],
+        [],
+        ['2. ZONEWISE VULNERABILITY MATRIX'],
+        ['Zone', 'Zone Name', 'Cases', 'Share', 'Samples Sent', 'Non-Potable', 'Fail Rate', 'HRA', 'Outbreaks', 'Risk Level'],
+        ...rep.zoneRows.map(r => [r.zone, r.zoneName, r.cases, r.casePct, r.sent, r.notPotable, r.rate, r.hra, r.outbreaks, r.risk]),
+        [],
+        ['3. DIAGNOSIS DISTRIBUTION'],
+        ['Diagnosis Category', 'Cases', 'Share'],
+        ...rep.diagRows.map(d => [d.diagnosis, d.cases, d.share]),
+        [],
+        ['4. CONFIRMED OUTBREAKS'],
+        ['Month', 'Zone', 'Zone Name', 'Disease', 'Area'],
+        ...(rep.outbreaks.length ? rep.outbreaks.map(o => [o.month, o.zone, o.zoneName, o.disease, o.area]) : [['-', '-', '-', 'No outbreaks in filter', '-']])
+      ];
 
-      if (rep.sections.zones) {
-        const wsZones = XLSX.utils.json_to_sheet(rep.zoneRows.map(r => ({
-          'Zone': r.zone,
-          'Zone Name': r.zoneName,
-          'Clinical Cases': r.cases,
-          'City Caseload %': r.casePct,
-          'Water Samples Sent': r.sent,
-          'Non-Potable Count': r.notPotable,
-          'Contamination Rate': r.rate,
-          'High Risk Areas': r.hra,
-          'Outbreaks': r.outbreaks,
-          'Risk Level': r.risk
-        })));
-        XLSX.utils.book_append_sheet(wb, wsZones, 'Zone Risk Matrix');
-      }
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [{ wch: 24 }, { wch: 18 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 8 }, { wch: 11 }, { wch: 18 }];
+      ws['!pageSetup'] = { paperSize: 9, orientation: 'portrait', fitToWidth: 1, fitToHeight: 1 };
+      XLSX.utils.book_append_sheet(wb, ws, 'One-Page Note');
 
-      if (rep.sections.monthly) {
-        const wsMonthly = XLSX.utils.json_to_sheet(rep.monthlyRows.map(m => ({
-          'Month': m.month,
-          'Clinical Cases': m.cases,
-          'Water Samples Sent': m.sent,
-          'Potable': m.potable,
-          'Non-Potable': m.notPotable,
-          'Contamination Rate': m.rate
-        })));
-        XLSX.utils.book_append_sheet(wb, wsMonthly, 'Monthly Trends');
-      }
-
-      if (rep.sections.diag) {
-        const wsDiag = XLSX.utils.json_to_sheet(rep.diagRows.map(d => ({
-          'Diagnosis Category': d.diagnosis,
-          'Cases': d.cases,
-          'Share (%)': d.share
-        })));
-        XLSX.utils.book_append_sheet(wb, wsDiag, 'Diagnosis Breakdown');
-      }
-
-      if (rep.sections.outbreaks) {
-        const combined = [
-          ...rep.outbreaks.map(o => ({ Type: 'Outbreak', Month: o.month, Zone: o.zone, ZoneName: o.zoneName, Disease: o.disease, Area: o.area, Lat: o.lat, Lng: o.lng })),
-          ...rep.events.map(e => ({ Type: 'Event', Month: e.month, Zone: e.zone, ZoneName: e.zoneName, Disease: e.disease, Area: e.area, Lat: e.lat, Lng: e.lng }))
-        ];
-        const wsEvents = XLSX.utils.json_to_sheet(combined.length ? combined : [{ Info: 'No outbreaks or events in selected filter' }]);
-        XLSX.utils.book_append_sheet(wb, wsEvents, 'Outbreaks & Events');
-      }
-
-      if (wb.SheetNames.length === 0) {
-        alert('Please select at least one report section to export.');
-        return;
-      }
-
-      const fileName = `NMC_Surveillance_Report_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      const fileName = `NMC_One_Page_Note_${new Date().toISOString().slice(0, 10)}.xlsx`;
       XLSX.writeFile(wb, fileName);
-      setReportStatus(`Excel workbook downloaded: ${fileName}`);
+      setReportStatus(`One-page Excel note downloaded: ${fileName}`);
     }
   </script>
 </body>
