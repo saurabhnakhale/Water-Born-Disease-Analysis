@@ -1166,9 +1166,6 @@
         <button class="tab-btn" data-tab="tab-gis" onclick="switchTab('tab-gis')">
           <i data-lucide="map-pin"></i> GIS Field Map
         </button>
-        <button class="tab-btn" data-tab="tab-reports" onclick="switchTab('tab-reports')">
-          <i data-lucide="file-text"></i> Report Generation
-        </button>
       </nav>
 
       <div class="navbar-actions">
@@ -1179,6 +1176,25 @@
         <button class="btn-action" id="btn-refresh-data" onclick="refreshDashboardData(true)" title="Refresh & Fetch Latest Google Sheet Data">
           <i data-lucide="refresh-cw" id="icon-refresh-data"></i> Refresh Data
         </button>
+        <div class="multiselect-dropdown" id="report-dropdown">
+          <button type="button" class="btn-action" id="report-dropdown-btn" onclick="toggleDropdown('report-dropdown-menu', event)" title="Generate & Download Surveillance Report">
+            <i data-lucide="file-text"></i> Generate Report <i data-lucide="chevron-down" style="width:13px;height:13px"></i>
+          </button>
+          <div class="multiselect-menu" id="report-dropdown-menu" style="right:0;left:auto;min-width:210px;padding:6px">
+            <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="closeReportMenu(); generatePdfReport();">
+              <i data-lucide="file-down" style="width:15px;height:15px;color:#fb7185"></i>
+              <span>PDF Report (.pdf)</span>
+            </button>
+            <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="closeReportMenu(); generateWordReport();">
+              <i data-lucide="file-type-2" style="width:15px;height:15px;color:#60a5fa"></i>
+              <span>Word Report (.doc)</span>
+            </button>
+            <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="closeReportMenu(); generateExcelReport();">
+              <i data-lucide="sheet" style="width:15px;height:15px;color:#34d399"></i>
+              <span>Excel Workbook (.xlsx)</span>
+            </button>
+          </div>
+        </div>
         <button class="btn-action primary" onclick="resetAllFilters()">
           <i data-lucide="refresh-cw"></i> Reset Filters
         </button>
@@ -1715,74 +1731,6 @@
         </div>
       </section>
 
-      <!-- TAB 6: REPORT GENERATION -->
-      <section id="tab-reports" class="tab-panel">
-        <div class="card" style="margin-bottom:24px">
-          <div class="card-header">
-            <div class="card-title-group">
-              <div class="card-title">
-                <i data-lucide="file-text" style="color:var(--primary)"></i>
-                Epidemiological Surveillance Report Generator
-              </div>
-              <div class="card-desc">Generate formatted executive reports reflecting active filters in PDF, Microsoft Word (.doc), and Excel (.xlsx) formats</div>
-            </div>
-            <span class="badge-pill badge-info" id="report-scope-badge">All Months • City-Wide</span>
-          </div>
-          <div class="card-body">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:18px">
-              <div>
-                <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:6px;font-weight:600">Report Title</label>
-                <input type="text" id="report-title-input" class="search-input" style="width:100%" value="NMC Water-Borne Disease &amp; ADD Surveillance Report" />
-              </div>
-              <div>
-                <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:6px;font-weight:600">Prepared By / Department</label>
-                <input type="text" id="report-author-input" class="search-input" style="width:100%" value="Nagpur Municipal Corporation — Health Department" />
-              </div>
-            </div>
-
-            <div style="margin-bottom:20px">
-              <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:8px;font-weight:600">Include Report Sections:</div>
-              <div style="display:flex;flex-wrap:wrap;gap:14px">
-                <label class="map-legend-item"><input type="checkbox" id="rep-sec-kpis" checked /> <span>Executive Summary &amp; KPIs</span></label>
-                <label class="map-legend-item"><input type="checkbox" id="rep-sec-zones" checked /> <span>Zonewise Vulnerability Matrix</span></label>
-                <label class="map-legend-item"><input type="checkbox" id="rep-sec-monthly" checked /> <span>Monthly Cases &amp; Water Testing</span></label>
-                <label class="map-legend-item"><input type="checkbox" id="rep-sec-diag" checked /> <span>Diagnosis &amp; Demographics</span></label>
-                <label class="map-legend-item"><input type="checkbox" id="rep-sec-outbreaks" checked /> <span>Outbreaks &amp; Disease Events</span></label>
-                <label class="map-legend-item"><input type="checkbox" id="rep-sec-charts" checked /> <span>Embed Dashboard Charts (PDF / Word)</span></label>
-              </div>
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
-              <button type="button" class="btn-action" onclick="generatePdfReport()" style="justify-content:center;padding:14px 18px;background:rgba(244,63,94,0.14);border-color:rgba(244,63,94,0.45);color:#fda4af;font-weight:700;font-size:0.88rem">
-                <i data-lucide="file-down"></i> Download PDF Report (.pdf)
-              </button>
-              <button type="button" class="btn-action" onclick="generateWordReport()" style="justify-content:center;padding:14px 18px;background:rgba(59,130,246,0.14);border-color:rgba(59,130,246,0.45);color:#93c5fd;font-weight:700;font-size:0.88rem">
-                <i data-lucide="file-type-2"></i> Download Word Report (.doc)
-              </button>
-              <button type="button" class="btn-action" onclick="generateExcelReport()" style="justify-content:center;padding:14px 18px;background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.45);color:#6ee7b7;font-weight:700;font-size:0.88rem">
-                <i data-lucide="sheet"></i> Download Excel Workbook (.xlsx)
-              </button>
-            </div>
-            <div id="report-status-msg" style="margin-top:12px;font-size:0.78rem;color:var(--text-muted)"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <div class="card-title">
-                <i data-lucide="eye" style="color:var(--accent-blue)"></i>
-                Live Report Data Preview
-              </div>
-              <div class="card-desc">Summary snapshot that will be exported based on current active filters</div>
-            </div>
-          </div>
-          <div class="card-body" id="report-preview-body">
-            <!-- Dynamically populated -->
-          </div>
-        </div>
-      </section>
-
     </main>
   </div>
 
@@ -2022,7 +1970,17 @@
           if (dMenu) dMenu.classList.remove('show');
           if (dBtn) dBtn.classList.remove('active');
         }
+        if (!e.target.closest('#report-dropdown')) {
+          closeReportMenu();
+        }
       });
+    }
+
+    function closeReportMenu() {
+      const rMenu = document.getElementById('report-dropdown-menu');
+      const rBtn = document.getElementById('report-dropdown-btn');
+      if (rMenu) rMenu.classList.remove('show');
+      if (rBtn) rBtn.classList.remove('active');
     }
 
     // Toggle custom dropdown visibility
@@ -2405,7 +2363,6 @@
       renderWaterCharts();
       renderOutbreakFeed(filteredOutbreaks, filteredEvents);
       updateMapMarkers(filteredOutbreaks, filteredEvents);
-      renderReportPreview();
     }
 
     // Overview Charts
