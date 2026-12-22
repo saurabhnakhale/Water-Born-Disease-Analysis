@@ -1707,23 +1707,6 @@
           </div>
         </div>
 
-        <!-- Geospatial Event Breakdown Card -->
-        <div class="card" style="margin-top:24px">
-          <div class="card-header">
-            <div class="card-title-group">
-              <div class="card-title">
-                <i data-lucide="radio" style="color:var(--warning)"></i>
-                Water-Borne Disease Cluster Events (17)
-              </div>
-              <div class="card-desc">Localized outbreaks of Cholera & Hepatitis A verified by NMC rapid response</div>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="alert-feed-list" id="gis-event-list">
-              <!-- Dynamically populated -->
-            </div>
-          </div>
-        </div>
       </section>
 
     </main>
@@ -2353,7 +2336,6 @@
       renderTrendsCharts();
       renderZonewiseAnalysis();
       renderWaterCharts();
-      renderOutbreakFeed(filteredOutbreaks, filteredEvents);
       updateMapMarkers(filteredOutbreaks, filteredEvents);
     }
 
@@ -3056,103 +3038,6 @@
         },
         plugins: [barValueLabelPlugin]
       });
-    }
-
-    // Outbreak Feed Cards (GIS Field Map lists)
-    function renderOutbreakFeed(outbreaks, events) {
-      const feed = document.getElementById('overview-alert-feed');
-      if (feed) {
-        feed.innerHTML = '';
-
-        if (outbreaks.length === 0 && events.length === 0) {
-          feed.innerHTML = '<div style="color:var(--text-muted);font-size:0.8rem;text-align:center;padding:20px;">No alerts match selected filters.</div>';
-        } else {
-          outbreaks.forEach(o => {
-            const card = document.createElement('div');
-            card.className = 'alert-feed-card';
-            card.style.borderLeft = '3px solid #f43f5e';
-            card.onclick = () => locateOnMap(o.lat, o.lng, o.disease, o.area);
-            card.innerHTML = `
-              <div class="alert-card-top">
-                <span class="badge-pill badge-high">OUTBREAK: ${o.disease}</span>
-                <span style="font-size:0.72rem;color:var(--text-muted)">${o.month}</span>
-              </div>
-              <div class="alert-loc-title">${o.zone} (${o.zoneName})</div>
-              <div class="alert-desc">${o.area}</div>
-              <div class="alert-meta">
-                <span><i data-lucide="map-pin" style="width:12px;height:12px"></i> Lat: ${o.lat ? o.lat.toFixed(4) : 'N/A'}, Lng: ${o.lng ? o.lng.toFixed(4) : 'N/A'}</span>
-                ${o.mapUrl ? `<a href="${o.mapUrl}" target="_blank" style="color:var(--primary);text-decoration:none" onclick="event.stopPropagation()">Google Maps &nearr;</a>` : ''}
-              </div>
-            `;
-            feed.appendChild(card);
-          });
-
-          events.slice(0, 8).forEach(e => {
-            const card = document.createElement('div');
-            card.className = 'alert-feed-card';
-            card.style.borderLeft = '3px solid #f59e0b';
-            card.onclick = () => locateOnMap(e.lat, e.lng, e.disease, e.area);
-            card.innerHTML = `
-              <div class="alert-card-top">
-                <span class="badge-pill badge-med">EVENT: ${e.disease}</span>
-                <span style="font-size:0.72rem;color:var(--text-muted)">${e.month}</span>
-              </div>
-              <div class="alert-loc-title">${e.zone} (${e.zoneName})</div>
-              <div class="alert-desc">${e.area}</div>
-              <div class="alert-meta">
-                <span><i data-lucide="radio" style="width:12px;height:12px"></i> Field Cluster Alert</span>
-              </div>
-            `;
-            feed.appendChild(card);
-          });
-        }
-      }
-
-      // Populate GIS Tab lists as well
-      const gisObList = document.getElementById('gis-outbreak-list');
-      if (gisObList) {
-        gisObList.innerHTML = '';
-        rawData.outbreaks.forEach(o => {
-          const card = document.createElement('div');
-          card.className = 'alert-feed-card';
-          card.style.borderLeft = '3px solid #f43f5e';
-          card.onclick = () => locateOnMap(o.lat, o.lng, o.disease, o.area);
-          card.innerHTML = `
-            <div class="alert-card-top">
-              <span class="badge-pill badge-high">OUTBREAK DECLARATION</span>
-              <span style="font-size:0.72rem;color:var(--text-muted)">${o.month}</span>
-            </div>
-            <div class="alert-loc-title">${o.disease} - ${o.zone} (${o.zoneName})</div>
-            <div class="alert-desc">${o.area}</div>
-            <div class="alert-meta">
-              ${o.mapUrl ? `<a href="${o.mapUrl}" target="_blank" style="color:var(--primary);font-weight:600" onclick="event.stopPropagation()">View on Google Maps &nearr;</a>` : ''}
-            </div>
-          `;
-          gisObList.appendChild(card);
-        });
-      }
-
-      const gisEvList = document.getElementById('gis-event-list');
-      if (gisEvList) {
-        gisEvList.innerHTML = '';
-        rawData.events.forEach(e => {
-          const card = document.createElement('div');
-          card.className = 'alert-feed-card';
-          card.style.borderLeft = '3px solid #f59e0b';
-          card.onclick = () => locateOnMap(e.lat, e.lng, e.disease, e.area);
-          card.innerHTML = `
-            <div class="alert-card-top">
-              <span class="badge-pill badge-med">${e.disease}</span>
-              <span style="font-size:0.72rem;color:var(--text-muted)">${e.month}</span>
-            </div>
-            <div class="alert-loc-title">${e.zone} (${e.zoneName})</div>
-            <div class="alert-desc">${e.area}</div>
-          `;
-          gisEvList.appendChild(card);
-        });
-      }
-
-      lucide.createIcons();
     }
 
     // NMC Ward/Prabhag & Point-in-Polygon Mapping Utilities (adapted from nmc-nagpur-map-export/wardMapping.ts)
