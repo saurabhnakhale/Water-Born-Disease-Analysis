@@ -204,6 +204,57 @@
       border-bottom-color: rgba(15, 23, 42, 0.08);
     }
 
+    body[data-theme="light"] .card-desc,
+    body[data-theme="light"] .filter-label,
+    body[data-theme="light"] .metric-title,
+    body[data-theme="light"] .metric-subtitle,
+    body[data-theme="light"] .multiselect-item,
+    body[data-theme="light"] .multiselect-actions-bar {
+      color: #334155;
+    }
+
+    body[data-theme="light"] .multiselect-item:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: #0f172a;
+    }
+
+    body[data-theme="light"] .multiselect-item-count {
+      background: rgba(15, 23, 42, 0.08);
+      color: #1e293b;
+    }
+
+    body[data-theme="light"] .select-input {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.18);
+    }
+
+    body[data-theme="light"] .map-controls-floating {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(15, 23, 42, 0.15);
+    }
+
+    body[data-theme="light"] .map-legend-item,
+    body[data-theme="light"] .map-controls-header,
+    body[data-theme="light"] .map-controls-toggle,
+    body[data-theme="light"] .zone-chip {
+      color: #1e293b;
+    }
+
+    body[data-theme="light"] .zone-chip {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+
+    body[data-theme="light"] .badge-high { background: rgba(244, 63, 94, 0.14); color: #be123c; border-color: rgba(244, 63, 94, 0.35); }
+    body[data-theme="light"] .badge-med { background: rgba(245, 158, 11, 0.16); color: #b45309; border-color: rgba(245, 158, 11, 0.38); }
+    body[data-theme="light"] .badge-low { background: rgba(16, 185, 129, 0.14); color: #047857; border-color: rgba(16, 185, 129, 0.35); }
+    body[data-theme="light"] .badge-info { background: rgba(6, 182, 212, 0.14); color: #0e7490; border-color: rgba(6, 182, 212, 0.35); }
+    body[data-theme="light"] .tag-danger { background: rgba(244, 63, 94, 0.14); color: #be123c; }
+    body[data-theme="light"] .tag-warning { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+    body[data-theme="light"] .tag-success { background: rgba(16, 185, 129, 0.14); color: #047857; }
+    body[data-theme="light"] .sync-live-pill { background: rgba(16, 185, 129, 0.14); color: #047857; border-color: rgba(16, 185, 129, 0.35); }
+
     .theme-swatch {
       width: 12px;
       height: 12px;
@@ -2528,6 +2579,12 @@
           : '<i data-lucide="sun"></i> Light Mode';
         if (window.lucide) lucide.createIcons();
       }
+      if (persist && typeof renderOverviewCharts === 'function') {
+        renderOverviewCharts();
+        renderTrendsCharts();
+        renderZonewiseAnalysis();
+        renderWaterCharts();
+      }
     }
 
     function toggleDashboardTheme() {
@@ -3060,8 +3117,27 @@
       updateMapMarkers(filteredOutbreaks, filteredEvents);
     }
 
+    // Dynamic Chart.js Color Palette (adapts automatically to Dark vs Light theme)
+    function getChartTheme() {
+      const isLight = document.body.dataset.theme === 'light';
+      return {
+        isLight,
+        text: isLight ? '#0f172a' : '#e2e8f0',
+        muted: isLight ? '#334155' : '#94a3b8',
+        tick: isLight ? '#1e293b' : '#cbd5e1',
+        grid: isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.05)',
+        sliceBorder: isLight ? '#ffffff' : '#111827',
+        barCyan: isLight ? '#0e7490' : '#67e8f9',
+        barGreen: isLight ? '#047857' : '#34d399',
+        barAmber: isLight ? '#b45309' : '#fbbf24',
+        linePillText: isLight ? '#ffffff' : '#fda4af',
+        linePillBg: isLight ? '#be123c' : 'rgba(15, 23, 42, 0.78)'
+      };
+    }
+
     // Overview Charts
     function renderOverviewCharts() {
+      const ct = getChartTheme();
       // 1. Correlation Chart: Monthly Cases vs Contamination Rate
       const monthOrder = getOrderedMonths();
       
@@ -3097,7 +3173,7 @@
                 anchor: 'end',
                 align: 'top',
                 offset: -2,
-                color: '#67e8f9',
+                color: ct.barCyan,
                 font: { size: 10, weight: '700' },
                 display: ctx => ctx.dataset.data[ctx.dataIndex] > 0
               }
@@ -3121,8 +3197,8 @@
                 anchor: 'end',
                 align: 'top',
                 offset: 4,
-                color: '#fda4af',
-                backgroundColor: 'rgba(15, 23, 42, 0.78)',
+                color: ct.linePillText,
+                backgroundColor: ct.linePillBg,
                 borderRadius: 3,
                 padding: { top: 1, bottom: 1, left: 3, right: 3 },
                 font: { size: 9.5, weight: '700' },
@@ -3138,7 +3214,7 @@
           layout: { padding: { top: 18 } },
           interaction: { mode: 'index', intersect: false },
           plugins: {
-            legend: { labels: { color: '#94a3b8', font: { family: 'Plus Jakarta Sans', size: 12 } } },
+            legend: { labels: { color: ct.muted, font: { family: 'Plus Jakarta Sans', size: 12 } } },
             tooltip: {
               backgroundColor: 'rgba(15, 23, 42, 0.95)',
               titleColor: '#fff',
@@ -3164,16 +3240,16 @@
           },
           scales: {
             x: {
-              grid: { color: 'rgba(255, 255, 255, 0.05)' },
-              ticks: { color: '#94a3b8', font: { size: 11 } }
+              grid: { color: ct.grid },
+              ticks: { color: ct.muted, font: { size: 11 } }
             },
             y: {
               type: 'linear',
               display: true,
               position: 'left',
-              grid: { color: 'rgba(255, 255, 255, 0.05)' },
-              ticks: { color: '#94a3b8', precision: 0 },
-              title: { display: true, text: 'Clinical Cases', color: '#06b6d4', font: { weight: '600' } },
+              grid: { color: ct.grid },
+              ticks: { color: ct.muted, precision: 0 },
+              title: { display: true, text: 'Clinical Cases', color: ct.barCyan, font: { weight: '600' } },
               beginAtZero: true
             },
             y1: {
@@ -3182,11 +3258,11 @@
               position: 'right',
               grid: { drawOnChartArea: false },
               ticks: {
-                color: '#fb7185',
+                color: ct.isLight ? '#be123c' : '#fb7185',
                 stepSize: 20,
                 callback: v => v + '%'
               },
-              title: { display: true, text: 'Water Contamination (%)', color: '#f43f5e', font: { weight: '600' } },
+              title: { display: true, text: 'Water Contamination (%)', color: ct.isLight ? '#be123c' : '#f43f5e', font: { weight: '600' } },
               min: 0,
               max: 100
             }
@@ -3214,7 +3290,7 @@
             data: diagLabels.map(l => diagCounts[l]),
             backgroundColor: diagPalette,
             borderWidth: 2,
-            borderColor: '#111827'
+            borderColor: ct.sliceBorder
           }]
         },
         options: {
@@ -3233,7 +3309,7 @@
             },
             legend: {
               position: 'bottom',
-              labels: { color: '#94a3b8', font: { family: 'Plus Jakarta Sans', size: 11 }, padding: 14 }
+              labels: { color: ct.muted, font: { family: 'Plus Jakarta Sans', size: 11 }, padding: 14 }
             },
             tooltip: {
               callbacks: {
@@ -3283,19 +3359,19 @@
               anchor: 'end',
               align: 'right',
               offset: 4,
-              color: '#e2e8f0',
+              color: ct.text,
               font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' },
               display: ctx => ctx.dataset.data[ctx.dataIndex] > 0
             }
           },
           scales: {
             x: {
-              grid: { color: 'rgba(255, 255, 255, 0.05)' },
-              ticks: { color: '#94a3b8' }
+              grid: { color: ct.grid },
+              ticks: { color: ct.muted }
             },
             y: {
               grid: { display: false },
-              ticks: { color: '#cbd5e1', font: { size: 11, weight: '500' } }
+              ticks: { color: ct.tick, font: { size: 11, weight: '500' } }
             }
           }
         }
@@ -3304,6 +3380,7 @@
 
     // Trends Tab Charts
     function renderTrendsCharts() {
+      const ct = getChartTheme();
       const monthOrder = getOrderedMonths();
       const categories = [
         { name: 'Acute Gastroenteritis (AGE)', color: '#06b6d4' },
@@ -3336,7 +3413,7 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 } } },
+            legend: { position: 'bottom', labels: { color: ct.muted, font: { size: 11 } } },
             tooltip: { mode: 'index', intersect: false },
             datalabels: {
               color: '#ffffff',
@@ -3347,8 +3424,8 @@
             }
           },
           scales: {
-            x: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
-            y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+            x: { stacked: true, grid: { color: ct.grid }, ticks: { color: ct.muted } },
+            y: { stacked: true, grid: { color: ct.grid }, ticks: { color: ct.muted } }
           }
         }
       });
@@ -3389,19 +3466,19 @@
           maintainAspectRatio: false,
           layout: { padding: { top: 18 } },
           plugins: {
-            legend: { labels: { color: '#94a3b8' } },
+            legend: { labels: { color: ct.muted } },
             datalabels: {
               anchor: 'end',
               align: 'top',
               offset: 1,
-              color: '#cbd5e1',
+              color: ct.tick,
               font: { size: 9.5, weight: '700' },
               display: ctx => ctx.dataset.data[ctx.dataIndex] > 0
             }
           },
           scales: {
-            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
-            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+            x: { grid: { color: ct.grid }, ticks: { color: ct.muted } },
+            y: { grid: { color: ct.grid }, ticks: { color: ct.muted } }
           }
         }
       });
@@ -3422,14 +3499,14 @@
             data: [maleCount, femaleCount, otherCount],
             backgroundColor: ['#3b82f6', '#ec4899', '#64748b'],
             borderWidth: 2,
-            borderColor: '#111827'
+            borderColor: ct.sliceBorder
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'bottom', labels: { color: '#94a3b8' } },
+            legend: { position: 'bottom', labels: { color: ct.muted } },
             datalabels: {
               color: '#ffffff',
               font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' },
@@ -3474,14 +3551,14 @@
               anchor: 'end',
               align: 'top',
               offset: 2,
-              color: '#34d399',
+              color: ct.barGreen,
               font: { size: 11, weight: '700' },
               display: ctx => ctx.dataset.data[ctx.dataIndex] > 0
             }
           },
           scales: {
-            x: { grid: { display: false }, ticks: { color: '#cbd5e1' } },
-            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+            x: { grid: { display: false }, ticks: { color: ct.tick } },
+            y: { grid: { color: ct.grid }, ticks: { color: ct.muted } }
           }
         }
       });
@@ -3489,6 +3566,7 @@
 
     // Zonewise Analysis Tab
     function renderZonewiseAnalysis() {
+      const ct = getChartTheme();
       const tbody = document.querySelector('#table-zone-matrix tbody');
       tbody.innerHTML = '';
 
@@ -3543,13 +3621,13 @@
         tr.innerHTML = `
           <td><strong>${z}</strong></td>
           <td>${zName}</td>
-          <td><span style="font-weight:700;color:#fff">${cases}</span></td>
+          <td><span style="font-weight:700;color:var(--text-primary)">${cases}</span></td>
           <td>${casePct}%</td>
           <td>${ws.sent}</td>
-          <td style="color:${ws.notPotable > 0 ? '#fb7185' : '#94a3b8'}">${ws.notPotable}</td>
-          <td><span style="font-weight:600;color:${parseFloat(rate) > 20 ? '#fb7185' : '#34d399'}">${rate}%</span></td>
+          <td style="color:${ws.notPotable > 0 ? (ct.isLight ? '#be123c' : '#fb7185') : 'var(--text-muted)'}">${ws.notPotable}</td>
+          <td><span style="font-weight:600;color:${parseFloat(rate) > 20 ? (ct.isLight ? '#be123c' : '#fb7185') : (ct.isLight ? '#047857' : '#34d399')}">${rate}%</span></td>
           <td>${hra}</td>
-          <td><span style="font-weight:700;color:${ob > 0 ? '#fb7185' : '#94a3b8'}">${ob}</span></td>
+          <td><span style="font-weight:700;color:${ob > 0 ? (ct.isLight ? '#be123c' : '#fb7185') : 'var(--text-muted)'}">${ob}</span></td>
           <td>${riskBadge}</td>
         `;
         tbody.appendChild(tr);
@@ -3582,14 +3660,14 @@
               anchor: 'end',
               align: 'right',
               offset: 4,
-              color: '#fbbf24',
+              color: ct.barAmber,
               font: { size: 11, weight: '700' },
               display: ctx => ctx.dataset.data[ctx.dataIndex] > 0
             }
           },
           scales: {
-            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
-            y: { grid: { display: false }, ticks: { color: '#cbd5e1' } }
+            x: { grid: { color: ct.grid }, ticks: { color: ct.muted } },
+            y: { grid: { display: false }, ticks: { color: ct.tick } }
           }
         }
       });
@@ -3619,7 +3697,7 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } },
+            legend: { position: 'bottom', labels: { color: ct.muted, font: { size: 10 } } },
             datalabels: {
               color: '#ffffff',
               anchor: 'center',
@@ -3629,8 +3707,8 @@
             }
           },
           scales: {
-            x: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#cbd5e1' } },
-            y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+            x: { stacked: true, grid: { color: ct.grid }, ticks: { color: ct.tick } },
+            y: { stacked: true, grid: { color: ct.grid }, ticks: { color: ct.muted } }
           }
         }
       });
@@ -3638,6 +3716,7 @@
 
     // Water Testing Tab
     function renderWaterCharts() {
+      const ct = getChartTheme();
       const monthly = rawData.waterSampleMonthly;
       const ctxMonthly = document.getElementById('chart-water-monthly').getContext('2d');
       if (charts.waterMonthly) charts.waterMonthly.destroy();
@@ -3655,7 +3734,7 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { labels: { color: '#94a3b8' } },
+            legend: { labels: { color: ct.muted } },
             datalabels: {
               color: '#ffffff',
               anchor: 'center',
@@ -3665,8 +3744,8 @@
             }
           },
           scales: {
-            x: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
-            y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+            x: { stacked: true, grid: { color: ct.grid }, ticks: { color: ct.muted } },
+            y: { stacked: true, grid: { color: ct.grid }, ticks: { color: ct.muted } }
           }
         }
       });
@@ -3704,7 +3783,7 @@
           if (!meta || !meta.data) return;
           ctx.save();
           ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
-          ctx.fillStyle = '#e2e8f0';
+          ctx.fillStyle = ct.text;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           meta.data.forEach((bar, i) => {
@@ -3746,14 +3825,14 @@
           },
           scales: {
             x: {
-              grid: { color: 'rgba(255,255,255,0.05)' },
-              ticks: { color: '#94a3b8', callback: v => v + '%' },
+              grid: { color: ct.grid },
+              ticks: { color: ct.muted, callback: v => v + '%' },
               min: 0,
               max: xAxisMax
             },
             y: {
               grid: { display: false },
-              ticks: { color: '#e2e8f0', font: { size: 11.5, weight: '500' } }
+              ticks: { color: ct.text, font: { size: 11.5, weight: '500' } }
             }
           }
         },
