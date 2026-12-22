@@ -147,10 +147,11 @@
     /* Top Navigation Bar */
     .navbar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 32px;
-      background: rgba(10, 15, 29, 0.85);
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 12px 24px;
+      background: rgba(10, 15, 29, 0.88);
       backdrop-filter: var(--blur);
       border-bottom: 1px solid var(--border-subtle);
       position: sticky;
@@ -161,12 +162,22 @@
     .brand-section {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 14px;
+      text-align: center;
+    }
+
+    .navbar-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
     }
 
     .brand-icon {
-      width: 48px;
-      height: 48px;
+      width: 54px;
+      height: 54px;
       border-radius: 10px;
       background: #ffffff;
       padding: 3px;
@@ -185,15 +196,23 @@
       display: block;
     }
 
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
     .brand-title h1 {
       font-family: 'Times New Roman', Times, serif;
-      font-size: 1.28rem;
+      font-size: 1.65rem;
       font-weight: 700;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.015em;
       color: #fff;
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 10px;
+      line-height: 1.15;
     }
 
     .brand-title h1 .badge-live {
@@ -201,9 +220,10 @@
     }
 
     .brand-title p {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      font-weight: 400;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      font-weight: 700;
+      margin-top: 2px;
     }
 
     .badge-live {
@@ -1207,42 +1227,51 @@
       }
 
       .navbar {
-        padding: 8px 20px;
-        gap: 10px;
+        padding: 8px 20px 6px;
+        gap: 6px;
       }
 
       .brand-section {
-        gap: 10px;
+        gap: 12px;
       }
 
       .brand-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 8px;
+        width: 46px;
+        height: 46px;
+        border-radius: 9px;
         padding: 2px;
       }
 
       .brand-title h1 {
-        font-size: 1.06rem;
+        font-size: 1.45rem;
       }
 
       .brand-title p {
-        font-size: 0.72rem;
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .nav-tabs {
+        flex-wrap: nowrap;
+        white-space: nowrap;
       }
 
       .tab-btn {
-        padding: 6px 11px;
+        padding: 5px 11px;
         font-size: 0.76rem;
+        white-space: nowrap;
       }
 
       .btn-action {
         padding: 5px 10px;
         font-size: 0.74rem;
+        white-space: nowrap;
       }
 
       .sync-live-pill {
         padding: 4px 8px;
         font-size: 0.7rem;
+        white-space: nowrap;
       }
 
       .filter-bar {
@@ -1437,55 +1466,57 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="nav-tabs" role="tablist">
-        <button class="tab-btn active" data-tab="tab-overview" onclick="switchTab('tab-overview')">
-          <i data-lucide="layout-dashboard"></i> Overview
-        </button>
-        <button class="tab-btn" data-tab="tab-trends" onclick="switchTab('tab-trends')">
-          <i data-lucide="trending-up"></i> Clinical Trends
-        </button>
-        <button class="tab-btn" data-tab="tab-zones" onclick="switchTab('tab-zones')">
-          <i data-lucide="shield-alert"></i> Zonewise Risk
-        </button>
-        <button class="tab-btn" data-tab="tab-water" onclick="switchTab('tab-water')">
-          <i data-lucide="droplets"></i> Water Quality
-        </button>
-        <button class="tab-btn" data-tab="tab-gis" onclick="switchTab('tab-gis')">
-          <i data-lucide="map-pin"></i> GIS Field Map
-        </button>
-      </nav>
-
-      <div class="navbar-actions">
-        <div class="sync-live-pill" id="sync-live-status" title="Live Auto-Sync Active: Automatically monitors connected Google Sheet for updates every 30 seconds">
-          <span class="sync-live-dot"></span>
-          <span id="sync-live-label">Google Sheet Live</span>
-        </div>
-        <button class="btn-action" id="btn-refresh-data" onclick="refreshDashboardData(true)" title="Refresh & Fetch Latest Google Sheet Data">
-          <i data-lucide="refresh-cw" id="icon-refresh-data"></i> Refresh Data
-        </button>
-        <div class="multiselect-dropdown" id="report-dropdown">
-          <button type="button" class="btn-action" id="report-dropdown-btn" onclick="toggleDropdown('report-dropdown-menu', event)" title="Generate & Download Surveillance Report">
-            <i data-lucide="file-text"></i> Generate Report <i data-lucide="chevron-down" style="width:13px;height:13px"></i>
+      <div class="navbar-bottom-row">
+        <!-- Navigation Tabs (Left) -->
+        <nav class="nav-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="tab-overview" onclick="switchTab('tab-overview')">
+            <i data-lucide="layout-dashboard"></i> Overview
           </button>
-          <div class="multiselect-menu" id="report-dropdown-menu" style="right:0;left:auto;min-width:210px;padding:6px">
-            <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="closeReportMenu(); generatePdfReport();">
-              <i data-lucide="file-down" style="width:15px;height:15px;color:#fb7185"></i>
-              <span>PDF Report (.pdf)</span>
-            </button>
-            <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="closeReportMenu(); generateWordReport();">
-              <i data-lucide="file-type-2" style="width:15px;height:15px;color:#60a5fa"></i>
-              <span>Word Report (.doc)</span>
-            </button>
-            <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="closeReportMenu(); generateExcelReport();">
-              <i data-lucide="sheet" style="width:15px;height:15px;color:#34d399"></i>
-              <span>Excel Workbook (.xlsx)</span>
-            </button>
+          <button class="tab-btn" data-tab="tab-trends" onclick="switchTab('tab-trends')">
+            <i data-lucide="trending-up"></i> Clinical Trends
+          </button>
+          <button class="tab-btn" data-tab="tab-zones" onclick="switchTab('tab-zones')">
+            <i data-lucide="shield-alert"></i> Zonewise Risk
+          </button>
+          <button class="tab-btn" data-tab="tab-water" onclick="switchTab('tab-water')">
+            <i data-lucide="droplets"></i> Water Quality
+          </button>
+          <button class="tab-btn" data-tab="tab-gis" onclick="switchTab('tab-gis')">
+            <i data-lucide="map-pin"></i> GIS Field Map
+          </button>
+        </nav>
+
+        <div class="navbar-actions">
+          <div class="sync-live-pill" id="sync-live-status" title="Live Auto-Sync Active: Automatically monitors connected Google Sheet for updates every 30 seconds">
+            <span class="sync-live-dot"></span>
+            <span id="sync-live-label">Google Sheet Live</span>
           </div>
+          <button class="btn-action" id="btn-refresh-data" onclick="refreshDashboardData(true)" title="Refresh & Fetch Latest Google Sheet Data">
+            <i data-lucide="refresh-cw" id="icon-refresh-data"></i> Refresh Data
+          </button>
+          <div class="multiselect-dropdown" id="report-dropdown">
+            <button type="button" class="btn-action" id="report-dropdown-btn" onclick="toggleDropdown('report-dropdown-menu', event)" title="Generate & Download Surveillance Report">
+              <i data-lucide="file-text"></i> Generate Report <i data-lucide="chevron-down" style="width:13px;height:13px"></i>
+            </button>
+            <div class="multiselect-menu" id="report-dropdown-menu" style="right:0;left:auto;min-width:210px;padding:6px">
+              <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="closeReportMenu(); generatePdfReport();">
+                <i data-lucide="file-down" style="width:15px;height:15px;color:#fb7185"></i>
+                <span>PDF Report (.pdf)</span>
+              </button>
+              <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="closeReportMenu(); generateWordReport();">
+                <i data-lucide="file-type-2" style="width:15px;height:15px;color:#60a5fa"></i>
+                <span>Word Report (.doc)</span>
+              </button>
+              <button type="button" class="multiselect-item" style="width:100%;background:transparent;border:none;text-align:left" onclick="closeReportMenu(); generateExcelReport();">
+                <i data-lucide="sheet" style="width:15px;height:15px;color:#34d399"></i>
+                <span>Excel Workbook (.xlsx)</span>
+              </button>
+            </div>
+          </div>
+          <button class="btn-action primary" onclick="resetAllFilters()">
+            <i data-lucide="refresh-cw"></i> Reset Filters
+          </button>
         </div>
-        <button class="btn-action primary" onclick="resetAllFilters()">
-          <i data-lucide="refresh-cw"></i> Reset Filters
-        </button>
       </div>
     </header>
 
