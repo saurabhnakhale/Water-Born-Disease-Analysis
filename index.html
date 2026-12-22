@@ -305,19 +305,23 @@
     }
 
     .sidebar-nav {
-      width: 196px;
+      width: 232px;
       flex-shrink: 0;
       padding: 12px 10px;
       border-right: 1px solid var(--border-subtle);
       background: rgba(10, 15, 29, 0.42);
       display: flex;
       flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 950;
+      overflow: visible;
     }
 
     .sidebar-nav .nav-tabs {
       flex-direction: column;
       align-items: stretch;
-      gap: 6px;
+      gap: 5px;
       padding: 6px;
       width: 100%;
     }
@@ -325,13 +329,86 @@
     .sidebar-nav .tab-btn {
       justify-content: flex-start;
       width: 100%;
-      padding: 10px 12px;
-      font-size: 0.8rem;
+      padding: 8px 11px;
+      font-size: 0.79rem;
       text-align: left;
+    }
+
+    .sidebar-filters {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-filter-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-filter-item .filter-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+    }
+
+    .sidebar-filter-item .multiselect-dropdown,
+    .sidebar-filter-item .multiselect-btn {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .sidebar-filter-item .multiselect-menu {
+      left: 0;
+      min-width: 245px;
+      z-index: 2000;
+    }
+
+    .sidebar-date-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(30, 41, 59, 0.45);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      margin-top: 2px;
+    }
+
+    .sidebar-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sidebar-date-row span {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      width: 30px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-date-row .date-input {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.7rem;
+      padding: 2px 6px;
     }
 
     body[data-theme="light"] .sidebar-nav {
       background: rgba(255, 255, 255, 0.78);
+    }
+
+    body[data-theme="light"] .sidebar-date-box {
+      background: rgba(241, 245, 249, 0.9);
+    }
+
+    body[data-theme="light"] .date-input {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.16);
     }
 
     @media (max-width: 1023px) {
@@ -1430,20 +1507,28 @@
       }
 
       .sidebar-nav {
-        width: 186px;
+        width: 224px;
         padding: 10px 8px;
+        gap: 8px;
       }
 
       .sidebar-nav .nav-tabs {
         flex-direction: column;
         flex-wrap: nowrap;
         white-space: nowrap;
+        gap: 4px;
+        padding: 5px;
       }
 
       .sidebar-nav .tab-btn {
-        padding: 9px 11px;
-        font-size: 0.78rem;
+        padding: 7px 10px;
+        font-size: 0.76rem;
         white-space: nowrap;
+      }
+
+      .sidebar-filters {
+        padding-top: 8px;
+        gap: 8px;
       }
 
       .btn-action {
@@ -1713,93 +1798,9 @@
       </div>
     </header>
 
-    <!-- Global Filter Bar -->
-    <div class="filter-bar">
-      <!-- Row 1: Date, Month & Zone Filters -->
-      <div class="filter-row">
-        <!-- Date & Month Calendar Filter with Multiple Selection -->
-        <div class="filter-group">
-          <span class="filter-label"><i data-lucide="calendar" style="width:14px;height:14px"></i> Date & Month:</span>
-          <div class="multiselect-dropdown" id="month-multiselect">
-            <button type="button" class="multiselect-btn" id="month-multiselect-btn" onclick="toggleDropdown('month-multiselect-menu', event)">
-              <span class="btn-text" id="month-multiselect-label">All Months (15 Selected)</span>
-              <i data-lucide="chevron-down" style="width:14px;height:14px"></i>
-            </button>
-            <div class="multiselect-menu" id="month-multiselect-menu">
-              <div class="multiselect-actions-bar">
-                <span style="font-weight:600;color:var(--text-secondary);">Select Months</span>
-                <div>
-                  <button type="button" class="multiselect-action-btn" onclick="selectAllMonths(true)">All</button>
-                  <button type="button" class="multiselect-action-btn" onclick="selectAllMonths(false)">None</button>
-                </div>
-              </div>
-              <div class="multiselect-list" id="month-checkbox-list">
-                <!-- Dynamically populated -->
-              </div>
-            </div>
-          </div>
-
-          <!-- Optional Exact Date Range Calendar -->
-          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(30,41,59,0.5);padding:3px 8px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle)">
-            <span style="font-size:0.72rem;color:var(--text-muted);">From:</span>
-            <input type="date" id="filter-date-from" class="date-input" onchange="applyFilters()" title="Filter case date from" />
-            <span style="font-size:0.72rem;color:var(--text-muted);">To:</span>
-            <input type="date" id="filter-date-to" class="date-input" onchange="applyFilters()" title="Filter case date to" />
-            <button type="button" class="multiselect-action-btn" onclick="clearDateRange()" title="Clear exact date range" style="font-size:0.7rem;padding:2px 4px;">Clear</button>
-          </div>
-        </div>
-
-        <!-- Zone Multi-Select Filter -->
-        <div class="filter-group">
-          <span class="filter-label"><i data-lucide="map" style="width:14px;height:14px"></i> Zone:</span>
-          <div class="multiselect-dropdown" id="zone-multiselect">
-            <button type="button" class="multiselect-btn" id="zone-multiselect-btn" onclick="toggleDropdown('zone-multiselect-menu', event)">
-              <span class="btn-text" id="zone-multiselect-label">All Zones (City-Wide)</span>
-              <i data-lucide="chevron-down" style="width:14px;height:14px"></i>
-            </button>
-            <div class="multiselect-menu" id="zone-multiselect-menu">
-              <div class="multiselect-actions-bar">
-                <span style="font-weight:600;color:var(--text-secondary);">Select Zones</span>
-                <div>
-                  <button type="button" class="multiselect-action-btn" onclick="selectAllZones(true)">All</button>
-                  <button type="button" class="multiselect-action-btn" onclick="selectAllZones(false)">None</button>
-                </div>
-              </div>
-              <div class="multiselect-list" id="zone-checkbox-list">
-                <!-- Dynamically populated -->
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Diagnosis Multi-Select Filter (all diagnoses in one dropdown) -->
-        <div class="filter-group">
-          <span class="filter-label"><i data-lucide="stethoscope" style="width:14px;height:14px"></i> Diagnosis:</span>
-          <div class="multiselect-dropdown" id="diagnosis-multiselect">
-            <button type="button" class="multiselect-btn" id="diagnosis-multiselect-btn" onclick="toggleDropdown('diagnosis-multiselect-menu', event)">
-              <span class="btn-text" id="diagnosis-multiselect-label">All Diagnoses</span>
-              <i data-lucide="chevron-down" style="width:14px;height:14px"></i>
-            </button>
-            <div class="multiselect-menu" id="diagnosis-multiselect-menu" style="min-width:290px">
-              <div class="multiselect-actions-bar">
-                <span style="font-weight:600;color:var(--text-secondary);">Select Diagnoses</span>
-                <div>
-                  <button type="button" class="multiselect-action-btn" onclick="selectAllDiagnoses(true)">All</button>
-                  <button type="button" class="multiselect-action-btn" onclick="selectAllDiagnoses(false)">None</button>
-                </div>
-              </div>
-              <div class="multiselect-list" id="diagnosis-checkbox-list">
-                <!-- Dynamically populated -->
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Workspace Body: Left Vertical Sidebar + Main Content -->
+    <!-- Workspace Body: Left Vertical Sidebar (Sections + Filters) + Main Content -->
     <div class="workspace-body">
-      <aside class="sidebar-nav" aria-label="Dashboard Sections">
+      <aside class="sidebar-nav" aria-label="Dashboard Sections and Filters">
         <nav class="nav-tabs" role="tablist">
           <button class="tab-btn active" data-tab="tab-overview" onclick="switchTab('tab-overview')">
             <i data-lucide="layout-dashboard"></i> Overview
@@ -1817,6 +1818,87 @@
             <i data-lucide="map-pin"></i> GIS Field Map
           </button>
         </nav>
+
+        <!-- Vertical Filters Below Section Tabs -->
+        <div class="sidebar-filters">
+          <div class="sidebar-filter-item">
+            <span class="filter-label"><i data-lucide="calendar" style="width:13px;height:13px"></i> Date &amp; Month:</span>
+            <div class="multiselect-dropdown" id="month-multiselect">
+              <button type="button" class="multiselect-btn" id="month-multiselect-btn" onclick="toggleDropdown('month-multiselect-menu', event)">
+                <span class="btn-text" id="month-multiselect-label">All Months (18 Selected)</span>
+                <i data-lucide="chevron-down" style="width:14px;height:14px"></i>
+              </button>
+              <div class="multiselect-menu" id="month-multiselect-menu">
+                <div class="multiselect-actions-bar">
+                  <span style="font-weight:600;color:var(--text-secondary);">Select Months</span>
+                  <div>
+                    <button type="button" class="multiselect-action-btn" onclick="selectAllMonths(true)">All</button>
+                    <button type="button" class="multiselect-action-btn" onclick="selectAllMonths(false)">None</button>
+                  </div>
+                </div>
+                <div class="multiselect-list" id="month-checkbox-list">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-date-box">
+              <div class="sidebar-date-row">
+                <span>From:</span>
+                <input type="date" id="filter-date-from" class="date-input" onchange="applyFilters()" title="Filter case date from" />
+              </div>
+              <div class="sidebar-date-row">
+                <span>To:</span>
+                <input type="date" id="filter-date-to" class="date-input" onchange="applyFilters()" title="Filter case date to" />
+                <button type="button" class="multiselect-action-btn" onclick="clearDateRange()" title="Clear exact date range" style="font-size:0.68rem;padding:2px 4px;">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-filter-item">
+            <span class="filter-label"><i data-lucide="map" style="width:13px;height:13px"></i> Zone:</span>
+            <div class="multiselect-dropdown" id="zone-multiselect">
+              <button type="button" class="multiselect-btn" id="zone-multiselect-btn" onclick="toggleDropdown('zone-multiselect-menu', event)">
+                <span class="btn-text" id="zone-multiselect-label">All Zones (City-Wide)</span>
+                <i data-lucide="chevron-down" style="width:14px;height:14px"></i>
+              </button>
+              <div class="multiselect-menu" id="zone-multiselect-menu">
+                <div class="multiselect-actions-bar">
+                  <span style="font-weight:600;color:var(--text-secondary);">Select Zones</span>
+                  <div>
+                    <button type="button" class="multiselect-action-btn" onclick="selectAllZones(true)">All</button>
+                    <button type="button" class="multiselect-action-btn" onclick="selectAllZones(false)">None</button>
+                  </div>
+                </div>
+                <div class="multiselect-list" id="zone-checkbox-list">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-filter-item">
+            <span class="filter-label"><i data-lucide="stethoscope" style="width:13px;height:13px"></i> Diagnosis:</span>
+            <div class="multiselect-dropdown" id="diagnosis-multiselect">
+              <button type="button" class="multiselect-btn" id="diagnosis-multiselect-btn" onclick="toggleDropdown('diagnosis-multiselect-menu', event)">
+                <span class="btn-text" id="diagnosis-multiselect-label">All Diagnoses</span>
+                <i data-lucide="chevron-down" style="width:14px;height:14px"></i>
+              </button>
+              <div class="multiselect-menu" id="diagnosis-multiselect-menu" style="min-width:290px">
+                <div class="multiselect-actions-bar">
+                  <span style="font-weight:600;color:var(--text-secondary);">Select Diagnoses</span>
+                  <div>
+                    <button type="button" class="multiselect-action-btn" onclick="selectAllDiagnoses(true)">All</button>
+                    <button type="button" class="multiselect-action-btn" onclick="selectAllDiagnoses(false)">None</button>
+                  </div>
+                </div>
+                <div class="multiselect-list" id="diagnosis-checkbox-list">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </aside>
 
       <!-- Main Content Body -->
