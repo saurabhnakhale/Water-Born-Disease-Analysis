@@ -18,8 +18,14 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-  <!-- Chart.js -->
+  <!-- Chart.js & DataLabels Plugin -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+  <!-- Report Export Libraries (PDF + Excel) -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
     :root {
@@ -1160,6 +1166,9 @@
         <button class="tab-btn" data-tab="tab-gis" onclick="switchTab('tab-gis')">
           <i data-lucide="map-pin"></i> GIS Field Map
         </button>
+        <button class="tab-btn" data-tab="tab-reports" onclick="switchTab('tab-reports')">
+          <i data-lucide="file-text"></i> Report Generation
+        </button>
       </nav>
 
       <div class="navbar-actions">
@@ -1706,6 +1715,74 @@
         </div>
       </section>
 
+      <!-- TAB 6: REPORT GENERATION -->
+      <section id="tab-reports" class="tab-panel">
+        <div class="card" style="margin-bottom:24px">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-title">
+                <i data-lucide="file-text" style="color:var(--primary)"></i>
+                Epidemiological Surveillance Report Generator
+              </div>
+              <div class="card-desc">Generate formatted executive reports reflecting active filters in PDF, Microsoft Word (.doc), and Excel (.xlsx) formats</div>
+            </div>
+            <span class="badge-pill badge-info" id="report-scope-badge">All Months • City-Wide</span>
+          </div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:18px">
+              <div>
+                <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:6px;font-weight:600">Report Title</label>
+                <input type="text" id="report-title-input" class="search-input" style="width:100%" value="NMC Water-Borne Disease &amp; ADD Surveillance Report" />
+              </div>
+              <div>
+                <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:6px;font-weight:600">Prepared By / Department</label>
+                <input type="text" id="report-author-input" class="search-input" style="width:100%" value="Nagpur Municipal Corporation — Health Department" />
+              </div>
+            </div>
+
+            <div style="margin-bottom:20px">
+              <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:8px;font-weight:600">Include Report Sections:</div>
+              <div style="display:flex;flex-wrap:wrap;gap:14px">
+                <label class="map-legend-item"><input type="checkbox" id="rep-sec-kpis" checked /> <span>Executive Summary &amp; KPIs</span></label>
+                <label class="map-legend-item"><input type="checkbox" id="rep-sec-zones" checked /> <span>Zonewise Vulnerability Matrix</span></label>
+                <label class="map-legend-item"><input type="checkbox" id="rep-sec-monthly" checked /> <span>Monthly Cases &amp; Water Testing</span></label>
+                <label class="map-legend-item"><input type="checkbox" id="rep-sec-diag" checked /> <span>Diagnosis &amp; Demographics</span></label>
+                <label class="map-legend-item"><input type="checkbox" id="rep-sec-outbreaks" checked /> <span>Outbreaks &amp; Disease Events</span></label>
+                <label class="map-legend-item"><input type="checkbox" id="rep-sec-charts" checked /> <span>Embed Dashboard Charts (PDF / Word)</span></label>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+              <button type="button" class="btn-action" onclick="generatePdfReport()" style="justify-content:center;padding:14px 18px;background:rgba(244,63,94,0.14);border-color:rgba(244,63,94,0.45);color:#fda4af;font-weight:700;font-size:0.88rem">
+                <i data-lucide="file-down"></i> Download PDF Report (.pdf)
+              </button>
+              <button type="button" class="btn-action" onclick="generateWordReport()" style="justify-content:center;padding:14px 18px;background:rgba(59,130,246,0.14);border-color:rgba(59,130,246,0.45);color:#93c5fd;font-weight:700;font-size:0.88rem">
+                <i data-lucide="file-type-2"></i> Download Word Report (.doc)
+              </button>
+              <button type="button" class="btn-action" onclick="generateExcelReport()" style="justify-content:center;padding:14px 18px;background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.45);color:#6ee7b7;font-weight:700;font-size:0.88rem">
+                <i data-lucide="sheet"></i> Download Excel Workbook (.xlsx)
+              </button>
+            </div>
+            <div id="report-status-msg" style="margin-top:12px;font-size:0.78rem;color:var(--text-muted)"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-title">
+                <i data-lucide="eye" style="color:var(--accent-blue)"></i>
+                Live Report Data Preview
+              </div>
+              <div class="card-desc">Summary snapshot that will be exported based on current active filters</div>
+            </div>
+          </div>
+          <div class="card-body" id="report-preview-body">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -1790,6 +1867,11 @@
       "Rural": "Rural / Non-NMC",
       "Other": "Other Districts/States"
     };
+
+    // Register Chart.js DataLabels plugin globally
+    if (window.Chart && window.ChartDataLabels) {
+      Chart.register(window.ChartDataLabels);
+    }
 
     // Color Palette
     const COLORS = {
@@ -2323,6 +2405,7 @@
       renderWaterCharts();
       renderOutbreakFeed(filteredOutbreaks, filteredEvents);
       updateMapMarkers(filteredOutbreaks, filteredEvents);
+      renderReportPreview();
     }
 
     // Overview Charts
@@ -2357,7 +2440,15 @@
               borderColor: '#06b6d4',
               borderWidth: 1.5,
               borderRadius: 6,
-              yAxisID: 'y'
+              yAxisID: 'y',
+              datalabels: {
+                anchor: 'end',
+                align: 'top',
+                offset: -2,
+                color: '#67e8f9',
+                font: { size: 10, weight: '700' },
+                display: ctx => ctx.dataset.data[ctx.dataIndex] > 0
+              }
             },
             {
               type: 'line',
@@ -2373,13 +2464,26 @@
               pointHoverRadius: 8,
               tension: 0.3,
               spanGaps: true,
-              yAxisID: 'y1'
+              yAxisID: 'y1',
+              datalabels: {
+                anchor: 'end',
+                align: 'top',
+                offset: 4,
+                color: '#fda4af',
+                backgroundColor: 'rgba(15, 23, 42, 0.78)',
+                borderRadius: 3,
+                padding: { top: 1, bottom: 1, left: 3, right: 3 },
+                font: { size: 9.5, weight: '700' },
+                formatter: v => v !== null && v !== undefined ? v + '%' : '',
+                display: ctx => ctx.dataset.data[ctx.dataIndex] !== null && ctx.dataset.data[ctx.dataIndex] !== undefined
+              }
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 18 } },
           interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: { labels: { color: '#94a3b8', font: { family: 'Plus Jakarta Sans', size: 12 } } },
@@ -2465,6 +2569,16 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
+            datalabels: {
+              color: '#ffffff',
+              font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' },
+              textAlign: 'center',
+              formatter: (val, ctx) => {
+                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+                return pct >= 4 ? `${val}\n(${pct}%)` : '';
+              }
+            },
             legend: {
               position: 'bottom',
               labels: { color: '#94a3b8', font: { family: 'Plus Jakarta Sans', size: 11 }, padding: 14 }
@@ -2509,9 +2623,18 @@
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { right: 38 } },
           plugins: {
             legend: { display: false },
-            tooltip: { padding: 10 }
+            tooltip: { padding: 10 },
+            datalabels: {
+              anchor: 'end',
+              align: 'right',
+              offset: 4,
+              color: '#e2e8f0',
+              font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' },
+              display: ctx => ctx.dataset.data[ctx.dataIndex] > 0
+            }
           },
           scales: {
             x: {
@@ -2562,7 +2685,14 @@
           maintainAspectRatio: false,
           plugins: {
             legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 } } },
-            tooltip: { mode: 'index', intersect: false }
+            tooltip: { mode: 'index', intersect: false },
+            datalabels: {
+              color: '#ffffff',
+              anchor: 'center',
+              align: 'center',
+              font: { size: 9.5, weight: '700' },
+              display: ctx => ctx.dataset.data[ctx.dataIndex] >= 4
+            }
           },
           scales: {
             x: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
@@ -2605,7 +2735,18 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#94a3b8' } } },
+          layout: { padding: { top: 18 } },
+          plugins: {
+            legend: { labels: { color: '#94a3b8' } },
+            datalabels: {
+              anchor: 'end',
+              align: 'top',
+              offset: 1,
+              color: '#cbd5e1',
+              font: { size: 9.5, weight: '700' },
+              display: ctx => ctx.dataset.data[ctx.dataIndex] > 0
+            }
+          },
           scales: {
             x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
             y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
@@ -2635,7 +2776,18 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } }
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#94a3b8' } },
+            datalabels: {
+              color: '#ffffff',
+              font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' },
+              formatter: (val, ctx) => {
+                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+                return val > 0 ? `${val} (${pct}%)` : '';
+              }
+            }
+          }
         }
       });
 
@@ -2663,7 +2815,18 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
+          layout: { padding: { top: 18 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              anchor: 'end',
+              align: 'top',
+              offset: 2,
+              color: '#34d399',
+              font: { size: 11, weight: '700' },
+              display: ctx => ctx.dataset.data[ctx.dataIndex] > 0
+            }
+          },
           scales: {
             x: { grid: { display: false }, ticks: { color: '#cbd5e1' } },
             y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
@@ -2760,7 +2923,18 @@
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
+          layout: { padding: { right: 34 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              anchor: 'end',
+              align: 'right',
+              offset: 4,
+              color: '#fbbf24',
+              font: { size: 11, weight: '700' },
+              display: ctx => ctx.dataset.data[ctx.dataIndex] > 0
+            }
+          },
           scales: {
             x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
             y: { grid: { display: false }, ticks: { color: '#cbd5e1' } }
@@ -2792,7 +2966,16 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } } },
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } },
+            datalabels: {
+              color: '#ffffff',
+              anchor: 'center',
+              align: 'center',
+              font: { size: 9.5, weight: '700' },
+              display: ctx => ctx.dataset.data[ctx.dataIndex] >= 3
+            }
+          },
           scales: {
             x: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#cbd5e1' } },
             y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
@@ -2819,7 +3002,16 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#94a3b8' } } },
+          plugins: {
+            legend: { labels: { color: '#94a3b8' } },
+            datalabels: {
+              color: '#ffffff',
+              anchor: 'center',
+              align: 'center',
+              font: { size: 9.5, weight: '700' },
+              display: ctx => ctx.dataset.data[ctx.dataIndex] >= 5
+            }
+          },
           scales: {
             x: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
             y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
@@ -2892,6 +3084,7 @@
           maintainAspectRatio: false,
           layout: { padding: { right: 86, top: 4, bottom: 4 } },
           plugins: {
+            datalabels: { display: false },
             legend: { display: false },
             tooltip: {
               callbacks: {
@@ -3450,6 +3643,521 @@
       } else if (ZONE_COORDINATES[zoneKey]) {
         mapInstance.setView(ZONE_COORDINATES[zoneKey], 14);
       }
+    }
+
+    // ==================== REPORT GENERATION (PDF, WORD, EXCEL) ====================
+    function buildReportPayload() {
+      const title = (document.getElementById('report-title-input')?.value || 'NMC Water-Borne Disease & ADD Surveillance Report').trim();
+      const author = (document.getElementById('report-author-input')?.value || 'Nagpur Municipal Corporation — Health Department').trim();
+      const generatedAt = new Date().toLocaleString();
+
+      const hasMonthFilter = currentFilters.months && currentFilters.months.length > 0;
+      const hasZoneFilter = currentFilters.zones && currentFilters.zones.length > 0;
+      const totalMonthsAvail = document.querySelectorAll('#month-checkbox-list input[type="checkbox"]').length;
+      const totalZonesAvail = document.querySelectorAll('#zone-checkbox-list input[type="checkbox"]').length;
+      const totalDiagAvail = document.querySelectorAll('#diagnosis-checkbox-list input[type="checkbox"]').length;
+
+      const monthScope = !hasMonthFilter || currentFilters.months.length === totalMonthsAvail
+        ? 'All Months'
+        : currentFilters.months.join(', ');
+      const zoneScope = !hasZoneFilter || currentFilters.zones.length === totalZonesAvail
+        ? 'All Zones (City-Wide)'
+        : currentFilters.zones.join(', ');
+      const diagScope = !totalDiagAvail || currentFilters.diagnoses.length === totalDiagAvail
+        ? 'All Diagnoses'
+        : (currentFilters.diagnoses.length ? currentFilters.diagnoses.join(', ') : 'None');
+
+      const filteredEvents = rawData.events.filter(e => {
+        if (hasMonthFilter && !currentFilters.months.includes(e.month)) return false;
+        if (hasZoneFilter && !currentFilters.zones.includes(e.zone)) return false;
+        return true;
+      });
+      const filteredOutbreaks = rawData.outbreaks.filter(o => {
+        if (hasMonthFilter && !currentFilters.months.includes(o.month)) return false;
+        if (hasZoneFilter && !currentFilters.zones.includes(o.zone)) return false;
+        return true;
+      });
+
+      const kpis = {
+        totalCases: filteredLinelist.length,
+        outbreaks: filteredOutbreaks.length,
+        events: filteredEvents.length,
+        waterRate: document.getElementById('kpi-water-rate')?.textContent || '0.0%',
+        waterSamples: document.getElementById('kpi-water-samples')?.textContent || '',
+        hraCount: rawData.highRiskAreas.length
+      };
+
+      const zonesList = ["Zone 1","Zone 2","Zone 3","Zone 4","Zone 5","Zone 6","Zone 7","Zone 8","Zone 9","Zone 10","Rural / Non-NMC","Other Districts/States"];
+      const hraByZone = {}, obByZone = {}, wsByZone = {}, casesByZone = {};
+      rawData.highRiskAreas.forEach(h => { hraByZone[h.zone] = (hraByZone[h.zone] || 0) + 1; });
+      rawData.outbreaks.forEach(o => { obByZone[o.zone] = (obByZone[o.zone] || 0) + 1; });
+      rawData.waterSampleZonewise.forEach(w => {
+        if (!wsByZone[w.zone]) wsByZone[w.zone] = { sent: 0, potable: 0, notPotable: 0 };
+        wsByZone[w.zone].sent += w.sent;
+        wsByZone[w.zone].potable += w.potable;
+        wsByZone[w.zone].notPotable += w.notPotable;
+      });
+      filteredLinelist.forEach(c => { casesByZone[c.zone] = (casesByZone[c.zone] || 0) + 1; });
+
+      const zoneRows = zonesList.map(z => {
+        const cases = casesByZone[z] || 0;
+        const pct = kpis.totalCases > 0 ? ((cases / kpis.totalCases) * 100).toFixed(1) + '%' : '0.0%';
+        const ws = wsByZone[z] || { sent: 0, potable: 0, notPotable: 0 };
+        const rate = ws.sent > 0 ? ((ws.notPotable / ws.sent) * 100).toFixed(1) : '0.0';
+        const hra = hraByZone[z] || 0;
+        const ob = obByZone[z] || 0;
+        const score = (cases * 0.4) + (parseFloat(rate) * 0.8) + (hra * 0.3) + (ob * 15);
+        const risk = score > 35 ? 'CRITICAL HOTSPOT' : (score > 15 ? 'MODERATE RISK' : 'LOW RISK');
+        return {
+          zone: z,
+          zoneName: ZONE_NAMES[z] || '-',
+          cases,
+          casePct: pct,
+          sent: ws.sent,
+          notPotable: ws.notPotable,
+          rate: rate + '%',
+          hra,
+          outbreaks: ob,
+          risk
+        };
+      });
+
+      const orderedMonths = getOrderedMonths();
+      const caseByM = {};
+      orderedMonths.forEach(m => { caseByM[m] = 0; });
+      filteredLinelist.forEach(c => { if (caseByM[c.month] !== undefined) caseByM[c.month]++; });
+      const waterByM = {};
+      rawData.waterSampleMonthly.forEach(w => { waterByM[w.month] = w; });
+      const monthlyRows = orderedMonths.map(m => {
+        const w = waterByM[m];
+        return {
+          month: m,
+          cases: caseByM[m] || 0,
+          sent: w ? w.sent : 0,
+          potable: w ? w.potable : 0,
+          notPotable: w ? w.notPotable : 0,
+          rate: w ? (w.contaminationRate + '%') : '-'
+        };
+      });
+
+      const diagCounts = {};
+      filteredLinelist.forEach(c => { diagCounts[c.diagnosisCategory] = (diagCounts[c.diagnosisCategory] || 0) + 1; });
+      const diagRows = Object.keys(diagCounts)
+        .sort((a, b) => diagCounts[b] - diagCounts[a])
+        .map(d => ({
+          diagnosis: d,
+          cases: diagCounts[d],
+          share: kpis.totalCases > 0 ? ((diagCounts[d] / kpis.totalCases) * 100).toFixed(1) + '%' : '0.0%'
+        }));
+
+      return {
+        title, author, generatedAt,
+        scope: { monthScope, zoneScope, diagScope },
+        sections: {
+          kpis: document.getElementById('rep-sec-kpis')?.checked ?? true,
+          zones: document.getElementById('rep-sec-zones')?.checked ?? true,
+          monthly: document.getElementById('rep-sec-monthly')?.checked ?? true,
+          diag: document.getElementById('rep-sec-diag')?.checked ?? true,
+          outbreaks: document.getElementById('rep-sec-outbreaks')?.checked ?? true,
+          charts: document.getElementById('rep-sec-charts')?.checked ?? true
+        },
+        kpis,
+        zoneRows,
+        monthlyRows,
+        diagRows,
+        outbreaks: filteredOutbreaks,
+        events: filteredEvents
+      };
+    }
+
+    function captureChartImage(canvasId) {
+      const src = document.getElementById(canvasId);
+      if (!src || src.width === 0 || src.height === 0) return null;
+      const tmp = document.createElement('canvas');
+      tmp.width = src.width;
+      tmp.height = src.height;
+      const ctx = tmp.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, tmp.width, tmp.height);
+      ctx.drawImage(src, 0, 0);
+      return { dataUrl: tmp.toDataURL('image/png'), width: tmp.width, height: tmp.height };
+    }
+
+    function setReportStatus(msg, color = 'var(--accent-green)') {
+      const el = document.getElementById('report-status-msg');
+      if (el) {
+        el.style.color = color;
+        el.textContent = msg;
+      }
+    }
+
+    function renderReportPreview() {
+      const container = document.getElementById('report-preview-body');
+      const scopeBadge = document.getElementById('report-scope-badge');
+      if (!container) return;
+      const rep = buildReportPayload();
+      if (scopeBadge) {
+        scopeBadge.textContent = `${rep.scope.monthScope} • ${rep.scope.zoneScope}`;
+      }
+
+      container.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px">
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:8px;padding:12px">
+            <div style="font-size:0.7rem;color:var(--text-muted)">TOTAL CLINICAL CASES</div>
+            <div style="font-size:1.4rem;font-weight:800;color:#22d3ee">${rep.kpis.totalCases}</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:8px;padding:12px">
+            <div style="font-size:0.7rem;color:var(--text-muted)">CONFIRMED OUTBREAKS</div>
+            <div style="font-size:1.4rem;font-weight:800;color:#fb7185">${rep.kpis.outbreaks}</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:8px;padding:12px">
+            <div style="font-size:0.7rem;color:var(--text-muted)">FIELD DISEASE EVENTS</div>
+            <div style="font-size:1.4rem;font-weight:800;color:#fbbf24">${rep.kpis.events}</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:8px;padding:12px">
+            <div style="font-size:0.7rem;color:var(--text-muted)">WATER CONTAMINATION</div>
+            <div style="font-size:1.4rem;font-weight:800;color:#f43f5e">${rep.kpis.waterRate}</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:8px;padding:12px">
+            <div style="font-size:0.7rem;color:var(--text-muted)">HIGH RISK AREAS</div>
+            <div style="font-size:1.4rem;font-weight:800;color:#a78bfa">${rep.kpis.hraCount}</div>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Zone</th><th>Zone Name</th><th>Cases</th><th>Share</th><th>Samples Sent</th><th>Non-Potable</th><th>Fail Rate</th><th>HRA</th><th>Outbreaks</th><th>Risk</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rep.zoneRows.map(r => `
+                <tr>
+                  <td><strong>${r.zone}</strong></td><td>${r.zoneName}</td><td>${r.cases}</td><td>${r.casePct}</td>
+                  <td>${r.sent}</td><td>${r.notPotable}</td><td>${r.rate}</td><td>${r.hra}</td><td>${r.outbreaks}</td><td>${r.risk}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function generatePdfReport() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('PDF library is still loading or unavailable offline. Please try again with internet access.');
+        return;
+      }
+      const rep = buildReportPayload();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+      let y = 40;
+
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, pageW, 84, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont(undefined, 'bold');
+      doc.text(rep.title, 32, 34, { maxWidth: pageW - 64 });
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'normal');
+      doc.setTextColor(148, 163, 184);
+      doc.text(`${rep.author}  |  Generated: ${rep.generatedAt}`, 32, 54);
+      doc.text(`Filters — Months: ${rep.scope.monthScope} | Zones: ${rep.scope.zoneScope} | Diagnosis: ${rep.scope.diagScope}`, 32, 70, { maxWidth: pageW - 64 });
+      y = 104;
+
+      if (rep.sections.kpis) {
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'bold');
+        doc.text('1. Executive Surveillance Summary', 32, y);
+        y += 8;
+        doc.autoTable({
+          startY: y,
+          head: [['Total Cases', 'Outbreaks', 'Disease Events', 'Water Fail Rate', 'Water Samples', 'High-Risk Areas']],
+          body: [[rep.kpis.totalCases, rep.kpis.outbreaks, rep.kpis.events, rep.kpis.waterRate, rep.kpis.waterSamples, rep.kpis.hraCount]],
+          theme: 'grid',
+          headStyles: { fillColor: [6, 182, 212], textColor: 255, fontSize: 8.5 },
+          bodyStyles: { fontSize: 9, fontStyle: 'bold' },
+          margin: { left: 32, right: 32 }
+        });
+        y = doc.lastAutoTable.finalY + 18;
+      }
+
+      if (rep.sections.zones) {
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'bold');
+        doc.text('2. Zonewise Vulnerability Matrix', 32, y);
+        y += 8;
+        doc.autoTable({
+          startY: y,
+          head: [['Zone', 'Zone Name', 'Cases', 'Share', 'Sent', 'Fail', 'Rate', 'HRA', 'OB', 'Risk Level']],
+          body: rep.zoneRows.map(r => [r.zone, r.zoneName, r.cases, r.casePct, r.sent, r.notPotable, r.rate, r.hra, r.outbreaks, r.risk]),
+          theme: 'striped',
+          headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 8 },
+          bodyStyles: { fontSize: 8 },
+          margin: { left: 32, right: 32 }
+        });
+        y = doc.lastAutoTable.finalY + 18;
+      }
+
+      if (rep.sections.monthly) {
+        if (y > 680) { doc.addPage(); y = 40; }
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'bold');
+        doc.text('3. Monthly Cases & Water Sample Quality', 32, y);
+        y += 8;
+        doc.autoTable({
+          startY: y,
+          head: [['Month', 'Clinical Cases', 'Samples Sent', 'Potable', 'Non-Potable', 'Fail Rate']],
+          body: rep.monthlyRows.map(m => [m.month, m.cases, m.sent, m.potable, m.notPotable, m.rate]),
+          theme: 'striped',
+          headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 8 },
+          bodyStyles: { fontSize: 8 },
+          margin: { left: 32, right: 32 }
+        });
+        y = doc.lastAutoTable.finalY + 18;
+      }
+
+      if (rep.sections.diag) {
+        if (y > 680) { doc.addPage(); y = 40; }
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'bold');
+        doc.text('4. Diagnosis Distribution', 32, y);
+        y += 8;
+        doc.autoTable({
+          startY: y,
+          head: [['Diagnosis Category', 'Cases', 'Share (%)']],
+          body: rep.diagRows.map(d => [d.diagnosis, d.cases, d.share]),
+          theme: 'striped',
+          headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 8 },
+          bodyStyles: { fontSize: 8 },
+          margin: { left: 32, right: 32 }
+        });
+        y = doc.lastAutoTable.finalY + 18;
+      }
+
+      if (rep.sections.outbreaks) {
+        if (y > 680) { doc.addPage(); y = 40; }
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'bold');
+        doc.text('5. Confirmed Outbreaks & Disease Events', 32, y);
+        y += 8;
+        const combined = [
+          ...rep.outbreaks.map(o => ['Outbreak', o.month, `${o.zone} (${o.zoneName})`, o.disease, o.area]),
+          ...rep.events.map(e => ['Event', e.month, `${e.zone} (${e.zoneName})`, e.disease, e.area])
+        ];
+        doc.autoTable({
+          startY: y,
+          head: [['Type', 'Month', 'Zone', 'Disease', 'Area / Locality']],
+          body: combined.length ? combined : [['-', '-', '-', '-', 'No records in active filter']],
+          theme: 'striped',
+          headStyles: { fillColor: [190, 18, 60], textColor: 255, fontSize: 8 },
+          bodyStyles: { fontSize: 7.5 },
+          margin: { left: 32, right: 32 }
+        });
+        y = doc.lastAutoTable.finalY + 18;
+      }
+
+      if (rep.sections.charts) {
+        const chartIds = [
+          { id: 'chart-overview-correlation', title: 'Epidemiological Curve vs Water Contamination' },
+          { id: 'chart-overview-zones', title: 'Case Burden by Administrative Zone' },
+          { id: 'chart-water-zone-rate', title: 'Zone Non-Potability Leaderboard (%)' }
+        ];
+        for (const ch of chartIds) {
+          const img = captureChartImage(ch.id);
+          if (!img) continue;
+          const imgW = pageW - 64;
+          const imgH = Math.min(230, (img.height / img.width) * imgW);
+          if (y + imgH + 30 > 800) { doc.addPage(); y = 40; }
+          doc.setTextColor(15, 23, 42);
+          doc.setFontSize(10);
+          doc.setFont(undefined, 'bold');
+          doc.text(ch.title, 32, y);
+          y += 8;
+          doc.addImage(img.dataUrl, 'PNG', 32, y, imgW, imgH);
+          y += imgH + 16;
+        }
+      }
+
+      const fileName = `NMC_Surveillance_Report_${new Date().toISOString().slice(0, 10)}.pdf`;
+      doc.save(fileName);
+      setReportStatus(`PDF report downloaded: ${fileName}`);
+    }
+
+    function generateWordReport() {
+      const rep = buildReportPayload();
+      const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      let html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>${esc(rep.title)}</title>
+        <style>
+          body { font-family: Calibri, Arial, sans-serif; color: #0f172a; margin: 24px; }
+          h1 { color: #0f172a; font-size: 20pt; margin-bottom: 4px; }
+          .meta { color: #475569; font-size: 9.5pt; margin-bottom: 16px; border-bottom: 2px solid #06b6d4; padding-bottom: 8px; }
+          h2 { color: #0284c7; font-size: 13pt; margin-top: 18px; margin-bottom: 6px; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 9.5pt; }
+          th { background: #1e293b; color: #ffffff; padding: 6px 8px; border: 1px solid #cbd5e1; text-align: left; }
+          td { padding: 5px 8px; border: 1px solid #cbd5e1; }
+          tr:nth-child(even) td { background: #f8fafc; }
+          .chart-img { width: 100%; max-width: 660px; margin: 8px 0 16px; border: 1px solid #cbd5e1; }
+        </style></head><body>
+        <h1>${esc(rep.title)}</h1>
+        <div class="meta">
+          <strong>${esc(rep.author)}</strong> | Generated: ${esc(rep.generatedAt)}<br/>
+          <strong>Scope:</strong> Months: ${esc(rep.scope.monthScope)} | Zones: ${esc(rep.scope.zoneScope)} | Diagnosis: ${esc(rep.scope.diagScope)}
+        </div>`;
+
+      if (rep.sections.kpis) {
+        html += `<h2>1. Executive Surveillance Summary</h2>
+        <table><tr><th>Total Cases</th><th>Outbreaks</th><th>Disease Events</th><th>Water Fail Rate</th><th>Water Samples</th><th>High-Risk Areas</th></tr>
+        <tr><td><strong>${rep.kpis.totalCases}</strong></td><td><strong>${rep.kpis.outbreaks}</strong></td><td><strong>${rep.kpis.events}</strong></td><td><strong>${esc(rep.kpis.waterRate)}</strong></td><td>${esc(rep.kpis.waterSamples)}</td><td>${rep.kpis.hraCount}</td></tr></table>`;
+      }
+
+      if (rep.sections.zones) {
+        html += `<h2>2. Zonewise Vulnerability Matrix</h2>
+        <table><tr><th>Zone</th><th>Zone Name</th><th>Cases</th><th>Share</th><th>Sent</th><th>Non-Potable</th><th>Fail Rate</th><th>HRA</th><th>Outbreaks</th><th>Risk</th></tr>
+        ${rep.zoneRows.map(r => `<tr><td>${esc(r.zone)}</td><td>${esc(r.zoneName)}</td><td>${r.cases}</td><td>${esc(r.casePct)}</td><td>${r.sent}</td><td>${r.notPotable}</td><td>${esc(r.rate)}</td><td>${r.hra}</td><td>${r.outbreaks}</td><td>${esc(r.risk)}</td></tr>`).join('')}
+        </table>`;
+      }
+
+      if (rep.sections.monthly) {
+        html += `<h2>3. Monthly Cases &amp; Water Sample Quality</h2>
+        <table><tr><th>Month</th><th>Clinical Cases</th><th>Samples Sent</th><th>Potable</th><th>Non-Potable</th><th>Fail Rate</th></tr>
+        ${rep.monthlyRows.map(m => `<tr><td>${esc(m.month)}</td><td>${m.cases}</td><td>${m.sent}</td><td>${m.potable}</td><td>${m.notPotable}</td><td>${esc(m.rate)}</td></tr>`).join('')}
+        </table>`;
+      }
+
+      if (rep.sections.diag) {
+        html += `<h2>4. Diagnosis Distribution</h2>
+        <table><tr><th>Diagnosis Category</th><th>Cases</th><th>Share (%)</th></tr>
+        ${rep.diagRows.map(d => `<tr><td>${esc(d.diagnosis)}</td><td>${d.cases}</td><td>${esc(d.share)}</td></tr>`).join('')}
+        </table>`;
+      }
+
+      if (rep.sections.outbreaks) {
+        html += `<h2>5. Confirmed Outbreaks &amp; Disease Events</h2>
+        <table><tr><th>Type</th><th>Month</th><th>Zone</th><th>Disease</th><th>Area / Locality</th></tr>
+        ${[...rep.outbreaks.map(o => `<tr><td>Outbreak</td><td>${esc(o.month)}</td><td>${esc(o.zone)} (${esc(o.zoneName)})</td><td>${esc(o.disease)}</td><td>${esc(o.area)}</td></tr>`),
+           ...rep.events.map(e => `<tr><td>Event</td><td>${esc(e.month)}</td><td>${esc(e.zone)} (${esc(e.zoneName)})</td><td>${esc(e.disease)}</td><td>${esc(e.area)}</td></tr>`)].join('')}
+        </table>`;
+      }
+
+      if (rep.sections.charts) {
+        html += `<h2>6. Surveillance Charts</h2>`;
+        [
+          { id: 'chart-overview-correlation', title: 'Epidemiological Curve vs Water Contamination' },
+          { id: 'chart-overview-zones', title: 'Case Burden by Administrative Zone' },
+          { id: 'chart-water-zone-rate', title: 'Zone Non-Potability Leaderboard (%)' }
+        ].forEach(ch => {
+          const img = captureChartImage(ch.id);
+          if (img) html += `<p><strong>${esc(ch.title)}</strong></p><img class="chart-img" src="${img.dataUrl}" />`;
+        });
+      }
+
+      html += `</body></html>`;
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const fileName = `NMC_Surveillance_Report_${new Date().toISOString().slice(0, 10)}.doc`;
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setReportStatus(`Word report downloaded: ${fileName}`);
+    }
+
+    function generateExcelReport() {
+      if (!window.XLSX) {
+        alert('Excel library is still loading or unavailable offline. Please try again with internet access.');
+        return;
+      }
+      const rep = buildReportPayload();
+      const wb = XLSX.utils.book_new();
+
+      if (rep.sections.kpis) {
+        const wsSummary = XLSX.utils.aoa_to_sheet([
+          ['Report Title', rep.title],
+          ['Prepared By', rep.author],
+          ['Generated At', rep.generatedAt],
+          ['Months Filter', rep.scope.monthScope],
+          ['Zones Filter', rep.scope.zoneScope],
+          ['Diagnosis Filter', rep.scope.diagScope],
+          [],
+          ['Metric', 'Value'],
+          ['Total Clinical Cases', rep.kpis.totalCases],
+          ['Confirmed Outbreaks', rep.kpis.outbreaks],
+          ['Field Disease Events', rep.kpis.events],
+          ['Water Contamination Rate', rep.kpis.waterRate],
+          ['Water Samples Summary', rep.kpis.waterSamples],
+          ['High-Risk Areas (HRA)', rep.kpis.hraCount]
+        ]);
+        XLSX.utils.book_append_sheet(wb, wsSummary, 'Executive Summary');
+      }
+
+      if (rep.sections.zones) {
+        const wsZones = XLSX.utils.json_to_sheet(rep.zoneRows.map(r => ({
+          'Zone': r.zone,
+          'Zone Name': r.zoneName,
+          'Clinical Cases': r.cases,
+          'City Caseload %': r.casePct,
+          'Water Samples Sent': r.sent,
+          'Non-Potable Count': r.notPotable,
+          'Contamination Rate': r.rate,
+          'High Risk Areas': r.hra,
+          'Outbreaks': r.outbreaks,
+          'Risk Level': r.risk
+        })));
+        XLSX.utils.book_append_sheet(wb, wsZones, 'Zone Risk Matrix');
+      }
+
+      if (rep.sections.monthly) {
+        const wsMonthly = XLSX.utils.json_to_sheet(rep.monthlyRows.map(m => ({
+          'Month': m.month,
+          'Clinical Cases': m.cases,
+          'Water Samples Sent': m.sent,
+          'Potable': m.potable,
+          'Non-Potable': m.notPotable,
+          'Contamination Rate': m.rate
+        })));
+        XLSX.utils.book_append_sheet(wb, wsMonthly, 'Monthly Trends');
+      }
+
+      if (rep.sections.diag) {
+        const wsDiag = XLSX.utils.json_to_sheet(rep.diagRows.map(d => ({
+          'Diagnosis Category': d.diagnosis,
+          'Cases': d.cases,
+          'Share (%)': d.share
+        })));
+        XLSX.utils.book_append_sheet(wb, wsDiag, 'Diagnosis Breakdown');
+      }
+
+      if (rep.sections.outbreaks) {
+        const combined = [
+          ...rep.outbreaks.map(o => ({ Type: 'Outbreak', Month: o.month, Zone: o.zone, ZoneName: o.zoneName, Disease: o.disease, Area: o.area, Lat: o.lat, Lng: o.lng })),
+          ...rep.events.map(e => ({ Type: 'Event', Month: e.month, Zone: e.zone, ZoneName: e.zoneName, Disease: e.disease, Area: e.area, Lat: e.lat, Lng: e.lng }))
+        ];
+        const wsEvents = XLSX.utils.json_to_sheet(combined.length ? combined : [{ Info: 'No outbreaks or events in selected filter' }]);
+        XLSX.utils.book_append_sheet(wb, wsEvents, 'Outbreaks & Events');
+      }
+
+      if (wb.SheetNames.length === 0) {
+        alert('Please select at least one report section to export.');
+        return;
+      }
+
+      const fileName = `NMC_Surveillance_Report_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      setReportStatus(`Excel workbook downloaded: ${fileName}`);
     }
   </script>
 </body>
