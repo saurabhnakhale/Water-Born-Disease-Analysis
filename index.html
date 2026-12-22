@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NMC Water-Borne Disease & ADD Surveillance Intelligence Dashboard</title>
+  <title>Water-Borne Disease &amp; ADD Surveillance | Nagpur Municipal Corporation Health Dept.</title>
   <meta name="description" content="Executive epidemiological surveillance dashboard for Nagpur Municipal Corporation (NMC) analyzing Acute Diarrhoeal Disease (ADD), Gastroenteritis, Hepatitis A, Cholera, Typhoid, Water Sample Quality, and High Risk Areas." />
 
   <!-- Google Fonts -->
@@ -113,25 +113,39 @@
     }
 
     .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 3px;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: white;
-      box-shadow: 0 0 20px var(--primary-glow);
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px var(--primary-glow);
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
 
     .brand-title h1 {
-      font-size: 1.15rem;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 1.28rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.01em;
       color: #fff;
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .brand-title h1 .badge-live {
+      font-family: var(--font-main);
     }
 
     .brand-title p {
@@ -1138,14 +1152,14 @@
     <header class="navbar">
       <div class="brand-section">
         <div class="brand-icon">
-          <i data-lucide="activity"></i>
+          <img src="nmc-logo.jpg" alt="Nagpur Municipal Corporation Logo" />
         </div>
         <div class="brand-title">
           <h1>
-            NMC Water-Borne Disease & ADD Surveillance
+            Water-Borne Disease &amp; ADD Surveillance
             <span class="badge-live"><span class="pulse-dot"></span> LIVE SURVEILLANCE</span>
           </h1>
-          <p id="header-registry-subtitle">Nagpur Municipal Corporation Health Dept. | Epidemiological Registry (Jul 2025 - Dec 2026)</p>
+          <p id="header-registry-subtitle">Nagpur Municipal Corporation Health Dept.</p>
         </div>
       </div>
 
@@ -1863,9 +1877,6 @@
 
     function updatePeriodLabels(monthOrder) {
       if (!monthOrder || monthOrder.length === 0) return;
-      const rangeStr = `${monthOrder[0]} - ${monthOrder[monthOrder.length - 1]}`;
-      const subEl = document.getElementById('header-registry-subtitle');
-      if (subEl) subEl.textContent = `Nagpur Municipal Corporation Health Dept. | Epidemiological Registry (${rangeStr})`;
       const badgeEl = document.getElementById('badge-surveillance-months');
       if (badgeEl) badgeEl.textContent = `${monthOrder.length} Months Surveillance`;
     }
